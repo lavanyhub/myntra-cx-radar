@@ -105,3 +105,23 @@ Open `outputs/dashboard.html` and `wrong_item/checker.html` in a browser.
 - No order, brand, SKU or city data, so causes come from what customers wrote.
 - Tagging accuracy is roughly 65–90% depending on the sample.
 - Raw review text is not published here; Google Play's terms limit reuse.
+
+
+## Delivery Radar (prototype on fake data)
+
+Live page: https://lavanyhub.github.io/myntra-cx-radar/delivery-radar.html
+
+Delivery is the biggest complaint group in the real reviews (about 37% of Myntra's complaints in December 2026). Inside it: cancelled by Myntra 29%, late or date pushed back 29%, agent behaviour or no call 14%, marked delivered but not received 10%. Delivery Radar has one check per problem, and ranks them by money, not by count:
+
+| Check | Finds | Money angle |
+|---|---|---|
+| Stuck parcels | No new scan for 1.5x longer than usual on that hub and courier (+6 h); grouped by hub, says if the hub or one courier is the cause | Each saved parcel avoids two-way shipping, a support contact and a lost order |
+| False "delivered" | Agents whose delivery scans are > 500 m from the address and later get "never received" claims | Refunds with GPS proof can be charged back to the courier |
+| Fake "not reachable" | Agents marking "not reachable" with no call logged, or the customer replying "No, nobody tried" | A trip Myntra paid for that didn't happen, and orders that went back to the warehouse |
+| Seller cancellations | Sellers cancelling at 2x their usual rate (z >= 3) | Lost margin plus wasted marketing on the cancelled order |
+
+Costs (shipping per trip, support contact, margin...) are editable on the page; they are guesses, not Myntra's numbers.
+
+**The data is fake.** `demo/generate_shipments.py` makes ~90,000 invented orders with four planted problems (HUB-Lucknow stuck from 29 Dec; agents SW-PUN-03/07 false deliveries; NL-DEL-04/09 fake attempts; Urban Loom and Kavya Ethnic cancelling). The radar finds all four and raises no other alerts.
+
+Run it on your own export: `python delivery_radar.py --file shipments.csv --name mydata` (column list on the page).

@@ -6,3 +6,4 @@ disputes/decisions_log.csv
 
 workspaces/
 demo/demo_orders_FAKE.csv
+demo/shipments_FAKE.csv
