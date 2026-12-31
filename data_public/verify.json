@@ -4,21 +4,5 @@
  "checkable": 159,
  "matched": 159,
  "match_rate": 100.0,
- "examples": [
-  {
-   "date": "2026-12-29",
-   "rating": 1,
-   "start": "very bad disappointed 😞…"
-  },
-  {
-   "date": "2026-12-29",
-   "rating": 1,
-   "start": "I want to give a feed back to myntra aap customer care and t…"
-  },
-  {
-   "date": "2026-12-29",
-   "rating": 2,
-   "start": "bakwas app , payment option khrab h coustomer help bhi acha …"
-  }
- ]
+ "examples": []
 }

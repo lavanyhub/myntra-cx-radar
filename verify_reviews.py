@@ -40,11 +40,13 @@ def main(n=1000):
             break
     res = {"checked_at": datetime.now(IST).strftime("%d %b %Y, %H:%M IST"), "fetched_from_google_play": fetched,
            "checkable": checkable, "matched": matched, "match_rate": round(100 * matched / checkable, 1) if checkable else None,
-           "examples": examples}
+           "examples": []}   # no review text in the public file; examples are only printed locally
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(res, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"Fetched {fetched} reviews from Google Play just now; {checkable} were complaints from days already on file;"
           f" {matched} of them ({res['match_rate']}%) match this project's data.")
+    for e in examples:
+        print(f"  e.g. {e['date']} {e['rating']}* {e['start']}")
     return res
 
 if __name__ == "__main__":
