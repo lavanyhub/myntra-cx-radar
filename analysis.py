@@ -48,18 +48,20 @@ def words(text):
     return {w for w in re.findall(r"[a-zA-Z\u0900-\u097F]{3,}", text.lower()) if w not in STOP}
 
 def jumped_words(rows, week, tag):
-    """Explain a spike: which sub-reason rose most versus this problem's other weeks, with 3 real quotes."""
+    """Explain a spike: which sub-reason rose most versus this problem's other weeks, with 3 real quotes
+    (quotes only when review text is available)."""
     subs = SUBS.get(tag, [])
-    spike = [r["review"] for r in rows if r["tag"] == tag and week_of(r["date"]) == week]
-    rest = [r["review"] for r in rows if r["tag"] == tag and week_of(r["date"]) != week]
+    spike = [r for r in rows if r["tag"] == tag and week_of(r["date"]) == week]
+    rest = [r for r in rows if r["tag"] == tag and week_of(r["date"]) != week]
     rises = []
     for name, pat in subs:
-        s = sum(bool(re.search(pat, t.lower())) for t in spike) / max(len(spike), 1)
-        u = sum(bool(re.search(pat, t.lower())) for t in rest) / max(len(rest), 1)
-        rises.append({"reason": name, "share": round(100 * s), "usual": round(100 * u), "pat": pat})
+        s_ = sum(hit(r, name, pat) for r in spike) / max(len(spike), 1)
+        u_ = sum(hit(r, name, pat) for r in rest) / max(len(rest), 1)
+        rises.append({"reason": name, "share": round(100 * s_), "usual": round(100 * u_), "pat": pat})
     rises.sort(key=lambda x: x["share"] - x["usual"], reverse=True)
     top = rises[0] if rises and rises[0]["share"] - rises[0]["usual"] >= 5 else None
-    pool = [t for t in spike if top and re.search(top["pat"], t.lower())] or spike
+    texts = [r["review"] for r in spike if r.get("review")]
+    pool = [t for t in texts if top and re.search(top["pat"], t.lower())] or texts
     examples = sorted((t for t in pool if 60 <= len(t) <= 400), key=lambda t: abs(len(t) - 160))[:3]
     for r in rises:
         r.pop("pat")
@@ -96,10 +98,17 @@ SUBS = {
                 ("Poor material", r"material|fabric|cheap|low quality|bad quality|poor quality")],
 }
 
+def hit(r, name, pat):
+    """Does this complaint mention a sub-reason? Uses the text when there is one,
+    else the sub-reasons saved in the text-free public data."""
+    if r.get("review"):
+        return bool(re.search(pat, r["review"].lower()))
+    return name in (r.get("subs") or "").split(";")
+
 def breakdown(rows, tag):
-    part = [r["review"].lower() for r in rows if r["tag"] == tag]
+    part = [r for r in rows if r["tag"] == tag]
     return {"total": len(part),
-            "parts": [(name, sum(bool(re.search(p, t)) for t in part)) for name, p in SUBS.get(tag, [])]}
+            "parts": [(name, sum(hit(r, name, p) for r in part)) for name, p in SUBS.get(tag, [])]}
 
 
 # ---------- live (daily) view ----------

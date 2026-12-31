@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myntra CX Radar</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f3f4f8;--surface:#ffffff;--surface-2:#f7f8fb;--ink:#191b23;--ink-2:#5f6472;--ink-3:#8b90a0;--line:#e6e8ef;
+  --brand-1:#ff3f6c;--brand-2:#7b3fe4;--brand-3:#257de0;--neutral-bar:#9aa3b5;--warn:#b45309;
+  --c-delivery:#257de0;--c-return_pickup:#f47230;--c-refund:#00b894;--c-wrong_item:#f2a600;--c-support:#ee7fac;
+  --c-quality:#008a17;--c-dispute:#6a4ce2;--c-app_issue:#ec4647;--c-pricing_fees:#8e95a5;--c-size_fit:#a9afbc;--c-other:#c3c7d1;
+  --shadow:0 1px 2px rgba(20,22,40,.05),0 6px 20px rgba(20,22,40,.06);
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101218;--surface:#191b23;--surface-2:#1f222c;--ink:#eef0f6;--ink-2:#a3a8b8;--ink-3:#767c8e;--line:#2b2f3b;
+  --neutral-bar:#5d6577;--warn:#f59e0b;
+  --c-delivery:#338ced;--c-return_pickup:#e76624;--c-refund:#00a888;--c-wrong_item:#d28e05;--c-support:#e24d8b;
+  --c-quality:#0aac23;--c-dispute:#9887ef;--c-app_issue:#eb6263;--c-pricing_fees:#6f7686;--c-size_fit:#5c6272;--c-other:#4a4f5c;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .3s,color .3s}
+a{color:inherit}
+
+/* top bar */
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1200px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.2px;white-space:nowrap}
+.logo i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--brand-1),var(--brand-2));display:inline-block;box-shadow:0 4px 12px color-mix(in srgb,var(--brand-1) 35%,transparent)}
+.links{display:flex;gap:4px;overflow-x:auto;flex:1}
+.links a{text-decoration:none;color:var(--ink-2);font-size:14px;padding:7px 12px;border-radius:99px;white-space:nowrap;transition:background .2s,color .2s}
+.links a:hover{background:var(--surface-2);color:var(--ink)}
+.links a.on{background:color-mix(in srgb,var(--brand-1) 12%,transparent);color:var(--brand-1);font-weight:600}
+.toggle{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+
+/* hero */
+.hero{background:linear-gradient(120deg,#ff3f6c 0%,#c23fd0 45%,#5b3fe4 100%);color:#fff;padding:40px 20px 96px}
+.hero-in{max-width:1200px;margin:0 auto}
+.hero h1{margin:0;font-size:34px;letter-spacing:-.6px}
+.hero p{margin:8px 0 0;opacity:.92;max-width:760px}
+.tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:3px 11px;font-size:12px;margin-bottom:12px}
+
+.wrap{max-width:1200px;margin:-70px auto 0;padding:0 20px 60px;position:relative}
+section{margin-top:22px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:34px 2px 12px}
+.sec-h h2{margin:0;font-size:20px;letter-spacing:-.3px}
+.sec-h span{color:var(--ink-3);font-size:13px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.card h3{margin:0;font-size:16px}
+.note{color:var(--ink-2);font-size:13px;margin:4px 0 14px}
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,1fr)}@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.two{grid-template-columns:1.7fr 1fr}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.three{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+
+/* KPI tiles */
+.kpi{position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--k)}
+.kpi .lab{color:var(--ink-2);font-size:13px}
+.kpi b{display:block;font-size:32px;letter-spacing:-.8px;margin:4px 0 2px}
+.kpi small{color:var(--ink-3);font-size:12px}
+
+/* legend */
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.legend button{display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:99px;padding:4px 11px 4px 8px;font:inherit;font-size:12.5px;cursor:pointer;transition:opacity .2s}
+.legend button.off{opacity:.38}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.chart{position:relative}
+.chart-head{display:block}
+.chart-head .legend{margin-top:4px}
+.ln{transition:opacity .25s,stroke-width .25s}
+.scroll{overflow-x:auto}
+table.stats{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.stats th,.stats td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.stats th{color:var(--ink-3);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+.stats th:first-child,.stats td:first-child{text-align:left}
+.stats td:first-child{font-weight:600}.stats td:first-child .nm{display:inline-flex;align-items:center;gap:8px}
+.stats tr:hover td{background:var(--surface-2)}
+.up{color:#c62828}.down{color:#15803d}[data-theme="dark"] .up{color:#f87171}[data-theme="dark"] .down{color:#4ade80}
+.spark{vertical-align:middle}
+.tip{position:absolute;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12px;box-shadow:var(--shadow);display:none;white-space:nowrap;z-index:5}
+.tip b{display:block;margin-bottom:4px}.tip .r{display:flex;align-items:center;gap:7px;margin:2px 0}
+
+/* horizontal bars */
+.hbar{display:grid;grid-template-columns:130px 1fr 48px;align-items:center;gap:10px;margin:9px 0;font-size:13px}
+.hbar .t{height:12px;background:var(--surface-2);border-radius:4px;overflow:hidden}
+.hbar .f{height:100%;border-radius:4px;width:0;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.hbar .v{text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.hbar .n{display:flex;align-items:center;gap:7px;min-width:0}.hbar .n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* spike cards */
+.spikes{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.spike{border-top:4px solid var(--k)}
+.spike .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--ink)}
+.spike .wk{color:var(--ink-3);font-size:12px}
+.cmp{display:flex;align-items:flex-end;gap:18px;margin:14px 0 8px}
+.cmp div{font-size:12px;color:var(--ink-2)}.cmp b{display:block;font-size:24px;color:var(--ink);letter-spacing:-.5px}
+.cmp .u b{font-size:18px;color:var(--ink-2)}
+.why{font-size:13px;margin:6px 0 10px;padding:8px 10px;border-radius:10px;background:var(--surface-2)}
+.quote{font-size:12.5px;color:var(--ink-2);border-left:3px solid var(--k);padding:2px 0 2px 10px;margin:8px 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* root cause cards */
+.rc{border-left:5px solid var(--k)}
+.rc .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rc .cnt{color:var(--ink-3);font-size:12px}
+.rc .hbar{grid-template-columns:1fr 46px}.rc .hbar .lbl{grid-column:1/-1;margin-bottom:-6px;font-size:13px}
+
+/* reviews */
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+select,input{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink)}
+input{flex:1;min-width:220px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.chips button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:4px 11px;font:inherit;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.chips button.on{border-color:var(--ink);font-weight:600}
+.rev{padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rev .meta{display:flex;gap:10px;align-items:center;color:var(--ink-3);font-size:12px;margin-bottom:4px}
+.stars{color:#f2a600;letter-spacing:1px}
+.more{margin-top:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer}
+.foot{color:var(--ink-3);font-size:12px;margin-top:26px;text-align:center}
+
+/* live section */
+.live{grid-template-columns:1fr 1.15fr}@media(max-width:900px){.live{grid-template-columns:1fr}}
+.fresh{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.fresh i{width:9px;height:9px;border-radius:50%;background:var(--k);box-shadow:0 0 0 0 var(--k);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--k) 60%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.score{display:grid;grid-template-columns:150px 1fr 92px;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.score:last-child{border-bottom:none}
+.score .nm{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0}.score .nm span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmpbar{position:relative;height:22px}
+.cmpbar .now,.cmpbar .usual{position:absolute;left:0;height:9px;border-radius:4px}
+.cmpbar .now{top:0;background:var(--k)}.cmpbar .usual{top:12px;background:var(--neutral-bar);opacity:.7}
+.cmpbar small{position:absolute;font-size:11px;color:var(--ink-2);white-space:nowrap}
+.status{justify-self:end;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.status.alert{background:#fdecec;color:#c62828}.status.watch{background:#fff4e0;color:#a15c00}
+.status.normal{background:var(--surface-2);color:var(--ink-2)}.status.better{background:#e8f6ec;color:#15803d}
+[data-theme="dark"] .status.alert{background:#3a1717;color:#f87171}[data-theme="dark"] .status.watch{background:#3a2a0d;color:#fbbf24}
+[data-theme="dark"] .status.better{background:#12301d;color:#4ade80}
+.keyrow{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-3);margin-top:10px}
+.keyrow span{display:inline-flex;align-items:center;gap:6px}.keyrow b{width:16px;height:6px;border-radius:3px;display:inline-block}
+.err{color:var(--warn);font-size:13px;background:var(--surface);padding:10px;border-radius:10px;margin:10px 0}
+
+/* slide-in on scroll */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}.hbar .f{transition:none}}
+</style>
+<script>
+window.addEventListener("error", e => {
+  const p = document.createElement("p"); p.className = "err";
+  p.textContent = "Part of this page failed to load: " + e.message;
+  (document.querySelector(".wrap") || document.body).prepend(p);
+});
+try { const t = localStorage.getItem("cx-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body>
+<nav class="nav"><div class="nav-in">
+  <div class="logo"><i></i>CX Radar</div>
+  <div class="links" id="links">
+    <a href="#overview">Overview</a><a href="#live">Live</a><a href="#trends">Trends</a><a href="#spikes">Spike alerts</a>
+    <a href="#causes">Root causes</a><a href="#reviews">Reviews</a><a href="packing-check.html">Packing check</a>
+  </div>
+  <button class="toggle" id="theme">Dark mode</button>
+</div></nav>
+
+<header class="hero"><div class="hero-in">
+  <span class="tag">Myntra customer experience · real Google Play reviews</span>
+  <h1>What makes Myntra customers angry</h1>
+  <p id="range"></p>
+</div></header>
+
+<main class="wrap">
+  <section id="overview" class="grid kpis" aria-label="Headline numbers"></section>
+
+
+  <div class="sec-h reveal" id="live"><h2>Live: the last 3 days</h2><span class="fresh" id="fresh"></span></div>
+  <div class="grid live">
+    <div class="card reveal">
+      <h3>Problem scores right now</h3>
+      <p class="note" id="livenote"></p>
+      <div id="scores"></div>
+      <div class="keyrow"><span><b style="background:var(--ink-2)"></b>Last 3 days</span><span><b style="background:var(--neutral-bar)"></b>Previous 4 weeks</span></div>
+    </div>
+    <div class="card reveal">
+      <h3>Complaints per day, last 30 days</h3>
+      <p class="note">The last 3 days are highlighted. Hover a day to see its top problems.</p>
+      <div class="chart" id="dailychart" style="height:400px"></div>
+    </div>
+  </div>
+  <div class="sec-h reveal" id="trends"><h2>Trends</h2><span>How each problem’s share of complaints moved, week by week</span></div>
+  <div class="card reveal">
+    <div class="chart-head">
+      <div>
+        <h3>Share of complaints by problem, per week</h3>
+        <p class="note" id="trendlead"></p>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="chart" id="trend" style="height:400px"></div>
+    <p class="note" style="margin:6px 0 0">Hover the chart for each week’s numbers. Hover a name above to spotlight its line, click it to hide it. Dashed circles mark the flagged spike weeks. The first and last weeks are partial, so the low and high columns skip them.</p>
+    <div class="scroll" style="margin-top:14px"><table class="stats" id="stats"></table></div>
+  </div>
+  <div class="grid two" style="margin-top:16px">
+    <div class="card reveal">
+      <h3>All complaints by problem</h3>
+      <p class="note">Each complaint has one tag: the problem that started the trouble.</p>
+      <div id="mix"></div>
+    </div>
+    <div class="card reveal">
+      <h3>Complaints collected per week</h3>
+      <p class="note">How many 1–3 star reviews came in each week. The first and last weeks are partial.</p>
+      <div class="chart" id="volume" style="height:250px"></div>
+    </div>
+  </div>
+
+  <div class="sec-h reveal" id="spikes"><h2>Spike alerts</h2><span>Weeks where one problem jumped well above its normal level</span></div>
+  <p class="note reveal" style="margin-top:-6px">Rule: a problem’s weekly share beats its own earlier average by two standard deviations, with at least 20 complaints. Read the reviews before acting; one of these four was noise.</p>
+  <div class="grid spikes" id="spikecards"></div>
+
+  <div class="sec-h reveal" id="causes"><h2>Root causes</h2><span>What customers describe inside each problem</span></div>
+  <p class="note reveal" style="margin-top:-6px">Keyword matches inside each group, so one complaint can count in more than one line.</p>
+  <div class="grid three" id="breaks"></div>
+
+  <div class="sec-h reveal" id="reviews"><h2>Read the complaints</h2><span>The real reviews behind every number</span></div>
+  <div class="card reveal">
+    <div class="controls"><select id="ftag" aria-label="Filter by problem"></select><input id="fq" placeholder="Search words, e.g. refund upi"></div>
+    <div class="chips" id="chips"></div>
+    <p class="note" id="count"></p>
+    <div id="list"></div>
+    <button class="more" id="more">Show more</button>
+  </div>
+
+  <p class="foot">Data: 1–3 star Google Play reviews of the Myntra Android app (India). Reviews show what made customers angry enough to write, not how often each problem happens. Not affiliated with Myntra.</p>
+</main>
+
+<script>
+const D = {"updated": "31 Dec 2026, 20:38", "updatedIso": "2026-12-31T20:38:32", "live": {"last_day": "2026-12-30", "recent_days": 3, "base_days": 28, "recent_n": 164, "base_n": 1696, "scores": [{"tag": "support", "recent": 8.5, "usual": 6.1, "count": 14, "z": 1.21, "status": "normal"}, {"tag": "size_fit", "recent": 1.8, "usual": 0.9, "count": 3, "z": 1.18, "status": "normal"}, {"tag": "wrong_item", "recent": 10.4, "usual": 8.1, "count": 17, "z": 0.99, "status": "normal"}, {"tag": "refund", "recent": 11.0, "usual": 9.4, "count": 18, "z": 0.64, "status": "normal"}, {"tag": "return_pickup", "recent": 10.4, "usual": 9.6, "count": 17, "z": 0.34, "status": "normal"}, {"tag": "app_issue", "recent": 4.3, "usual": 4.0, "count": 7, "z": 0.2, "status": "normal"}, {"tag": "quality", "recent": 3.0, "usual": 3.5, "count": 5, "z": -0.29, "status": "normal"}, {"tag": "delivery", "recent": 35.4, "usual": 36.9, "count": 58, "z": -0.38, "status": "normal"}, {"tag": "other", "recent": 13.4, "usual": 14.9, "count": 22, "z": -0.52, "status": "normal"}, {"tag": "dispute", "recent": 1.2, "usual": 3.5, "count": 2, "z": -1.58, "status": "normal"}, {"tag": "pricing_fees", "recent": 0.6, "usual": 3.1, "count": 1, "z": -1.83, "status": "normal"}]}, "daily": {"days": ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-05", "2026-12-06", "2026-12-07", "2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30"], "totals": [58, 57, 62, 51, 60, 45, 61, 50, 50, 57, 54, 70, 64, 62, 71, 68, 66, 59, 73, 73, 71, 70, 60, 65, 70, 58, 54, 70, 54, 40], "by_tag": {"2026-12-01": {"support": 4, "other": 10, "delivery": 22, "return_pickup": 3, "pricing_fees": 2, "wrong_item": 9, "refund": 4, "quality": 2, "dispute": 1, "app_issue": 1}, "2026-12-02": {"refund": 7, "delivery": 17, "wrong_item": 7, "pricing_fees": 3, "other": 13, "support": 4, "quality": 1, "app_issue": 2, "return_pickup": 2, "dispute": 1}, "2026-12-03": {"delivery": 23, "support": 7, "dispute": 4, "return_pickup": 5, "app_issue": 4, "other": 8, "refund": 3, "size_fit": 2, "quality": 1, "wrong_item": 5}, "2026-12-04": {"wrong_item": 6, "other": 10, "support": 2, "refund": 6, "delivery": 16, "return_pickup": 6, "pricing_fees": 2, "app_issue": 3}, "2026-12-05": {"pricing_fees": 2, "refund": 6, "delivery": 26, "wrong_item": 4, "support": 2, "app_issue": 3, "return_pickup": 5, "quality": 4, "other": 7, "dispute": 1}, "2026-12-06": {"return_pickup": 4, "dispute": 4, "delivery": 14, "quality": 3, "app_issue": 2, "other": 11, "refund": 3, "pricing_fees": 2, "wrong_item": 1, "support": 1}, "2026-12-07": {"wrong_item": 2, "delivery": 22, "return_pickup": 6, "app_issue": 3, "other": 9, "refund": 2, "quality": 4, "dispute": 5, "support": 4, "size_fit": 1, "pricing_fees": 3}, "2026-12-08": {"delivery": 23, "wrong_item": 4, "support": 3, "return_pickup": 6, "other": 6, "app_issue": 2, "refund": 5, "size_fit": 1}, "2026-12-09": {"refund": 5, "delivery": 17, "support": 6, "dispute": 2, "other": 6, "wrong_item": 4, "app_issue": 2, "quality": 2, "pricing_fees": 2, "size_fit": 1, "return_pickup": 3}, "2026-12-10": {"delivery": 19, "return_pickup": 6, "refund": 6, "dispute": 5, "wrong_item": 3, "quality": 2, "other": 9, "pricing_fees": 4, "support": 2, "app_issue": 1}, "2026-12-11": {"support": 4, "delivery": 24, "pricing_fees": 3, "other": 6, "dispute": 4, "quality": 1, "refund": 5, "return_pickup": 4, "wrong_item": 2, "app_issue": 1}, "2026-12-12": {"delivery": 31, "pricing_fees": 4, "return_pickup": 11, "other": 8, "support": 6, "quality": 2, "refund": 2, "wrong_item": 3, "size_fit": 2, "app_issue": 1}, "2026-12-13": {"app_issue": 5, "delivery": 26, "wrong_item": 5, "dispute": 2, "support": 3, "other": 7, "refund": 7, "pricing_fees": 3, "return_pickup": 6}, "2026-12-14": {"support": 6, "app_issue": 2, "delivery": 21, "return_pickup": 6, "other": 7, "refund": 9, "pricing_fees": 2, "dispute": 2, "quality": 2, "wrong_item": 5}, "2026-12-15": {"refund": 9, "delivery": 26, "other": 8, "support": 5, "return_pickup": 2, "wrong_item": 9, "dispute": 4, "pricing_fees": 2, "quality": 5, "app_issue": 1}, "2026-12-16": {"delivery": 24, "refund": 6, "other": 15, "return_pickup": 4, "quality": 6, "support": 4, "pricing_fees": 2, "dispute": 2, "wrong_item": 3, "app_issue": 1, "size_fit": 1}, "2026-12-17": {"refund": 6, "delivery": 24, "wrong_item": 8, "return_pickup": 6, "support": 2, "app_issue": 2, "dispute": 3, "other": 10, "quality": 4, "pricing_fees": 1}, "2026-12-18": {"other": 12, "delivery": 21, "wrong_item": 5, "support": 2, "return_pickup": 6, "quality": 5, "app_issue": 2, "dispute": 1, "refund": 4, "size_fit": 1}, "2026-12-19": {"other": 13, "pricing_fees": 2, "return_pickup": 8, "quality": 5, "delivery": 24, "refund": 5, "wrong_item": 8, "app_issue": 2, "support": 4, "size_fit": 1, "dispute": 1}, "2026-12-20": {"other": 12, "delivery": 21, "wrong_item": 7, "support": 6, "refund": 11, "quality": 3, "return_pickup": 5, "pricing_fees": 3, "app_issue": 3, "dispute": 2}, "2026-12-21": {"wrong_item": 7, "delivery": 25, "refund": 6, "support": 5, "dispute": 3, "other": 5, "return_pickup": 11, "quality": 2, "app_issue": 5, "pricing_fees": 2}, "2026-12-22": {"delivery": 30, "refund": 8, "dispute": 3, "other": 11, "return_pickup": 7, "wrong_item": 4, "support": 4, "quality": 1, "pricing_fees": 2}, "2026-12-23": {"wrong_item": 10, "support": 4, "refund": 7, "app_issue": 4, "pricing_fees": 3, "dispute": 2, "delivery": 21, "other": 4, "return_pickup": 5}, "2026-12-24": {"refund": 9, "size_fit": 3, "other": 9, "delivery": 26, "dispute": 3, "support": 6, "return_pickup": 2, "wrong_item": 3, "app_issue": 2, "pricing_fees": 1, "quality": 1}, "2026-12-25": {"return_pickup": 11, "other": 15, "delivery": 22, "wrong_item": 3, "support": 2, "app_issue": 6, "pricing_fees": 3, "size_fit": 1, "refund": 4, "dispute": 2, "quality": 1}, "2026-12-26": {"other": 8, "delivery": 25, "return_pickup": 7, "app_issue": 3, "wrong_item": 5, "support": 2, "refund": 6, "dispute": 1, "quality": 1}, "2026-12-27": {"return_pickup": 11, "support": 3, "refund": 7, "delivery": 18, "other": 7, "wrong_item": 2, "dispute": 2, "app_issue": 3, "size_fit": 1}, "2026-12-28": {"support": 8, "refund": 9, "wrong_item": 5, "dispute": 1, "quality": 2, "return_pickup": 6, "delivery": 26, "other": 11, "app_issue": 2}, "2026-12-29": {"quality": 1, "return_pickup": 8, "app_issue": 3, "refund": 6, "delivery": 19, "pricing_fees": 1, "support": 3, "other": 7, "size_fit": 2, "wrong_item": 4}, "2026-12-30": {"quality": 2, "support": 3, "wrong_item": 8, "return_pickup": 3, "delivery": 13, "other": 4, "app_issue": 2, "dispute": 1, "refund": 3, "size_fit": 1}}}, "first": "2026-09-10", "last": "2026-12-30", "n": 7208, "labels": {"delivery": "Delivery", "other": "Other / vague", "return_pickup": "Return pickup", "refund": "Refund", "wrong_item": "Wrong item", "support": "Customer support", "quality": "Quality", "dispute": "Rejected return", "app_issue": "App issue", "pricing_fees": "Fees & pricing", "size_fit": "Size & fit"}, "weeks": ["2026-09-07", "2026-09-14", "2026-09-21", "2026-09-28", "2026-10-05", "2026-10-12", "2026-10-19", "2026-10-26", "2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07", "2026-12-14", "2026-12-21", "2026-12-28"], "series": {"delivery": [41.7, 29.5, 23.7, 25.0, 28.8, 37.1, 38.8, 37.9, 41.5, 37.5, 36.1, 39.9, 36.5, 39.9, 34.1, 37.3, 35.4], "return_pickup": [11.6, 12.9, 11.5, 11.6, 9.0, 8.8, 10.8, 10.0, 11.3, 15.3, 9.3, 9.8, 7.8, 10.3, 7.8, 12.1, 10.4], "refund": [4.2, 10.2, 7.9, 9.7, 14.5, 11.3, 8.4, 9.7, 6.6, 12.6, 10.8, 11.6, 8.4, 7.9, 10.6, 10.5, 11.0], "wrong_item": [9.7, 8.0, 11.1, 8.2, 5.8, 9.2, 8.1, 8.4, 7.4, 7.4, 9.6, 6.1, 9.7, 5.7, 9.5, 7.6, 10.4], "support": [6.5, 7.2, 9.4, 9.7, 6.1, 8.7, 8.6, 8.3, 9.0, 6.7, 6.4, 4.8, 5.7, 6.9, 6.1, 5.8, 8.5], "quality": [3.2, 5.2, 4.7, 3.7, 4.4, 3.6, 3.5, 3.4, 3.1, 3.3, 4.2, 4.5, 3.2, 2.7, 6.4, 1.3, 3.0]}, "weekTotals": [216, 363, 469, 380, 413, 577, 595, 618, 513, 419, 407, 378, 370, 406, 472, 448, 164], "mix": [["delivery", 2552], ["other", 1037], ["return_pickup", 760], ["refund", 708], ["wrong_item", 596], ["support", 534], ["quality", 271], ["app_issue", 261], ["dispute", 256], ["pricing_fees", 173], ["size_fit", 60]], "flags": [{"week": "2026-10-05", "tag": "app_issue", "share": 0.07021791767554479, "usual": 0.03658713000996797, "limit": 0.057520394223653834, "count": 29, "jumped": {"top": {"reason": "Rewards or features missing", "share": 28, "usual": 12}, "reasons": [{"reason": "Rewards or features missing", "share": 28, "usual": 12}, {"reason": "Search, filters or images", "share": 31, "usual": 25}, {"reason": "Login or account blocked", "share": 41, "usual": 42}, {"reason": "Slow, loading or crashing", "share": 38, "usual": 40}], "examples": []}, "summary": ""}, {"week": "2026-10-05", "tag": "refund", "share": 0.14527845036319612, "usual": 0.07996368009267031, "limit": 0.1274313969287867, "count": 60, "jumped": {"top": null, "reasons": [{"reason": "After return", "share": 18, "usual": 16}, {"reason": "Myntra cash or credit", "share": 7, "usual": 12}, {"reason": "After cancellation", "share": 23, "usual": 29}, {"reason": "Marked refunded, not received", "share": 13, "usual": 22}], "examples": []}, "summary": ""}, {"week": "2026-11-09", "tag": "return_pickup", "share": 0.15274463007159905, "usual": 0.10834100694240323, "limit": 0.13363999365479992, "count": 64, "jumped": {"top": null, "reasons": [{"reason": "Exchange not completed", "share": 44, "usual": 45}, {"reason": "Tag or brand mismatch", "share": 6, "usual": 9}, {"reason": "Status failed or not updated", "share": 6, "usual": 10}, {"reason": "Pickup never came", "share": 6, "usual": 14}], "examples": []}, "summary": ""}, {"week": "2026-12-14", "tag": "quality", "share": 0.0635593220338983, "usual": 0.03775881396490565, "limit": 0.05143136735394464, "count": 30, "jumped": {"top": {"reason": "Fake or duplicate", "share": 37, "usual": 22}, "reasons": [{"reason": "Fake or duplicate", "share": 37, "usual": 22}, {"reason": "Not as shown", "share": 17, "usual": 10}, {"reason": "Damaged or used", "share": 23, "usual": 27}, {"reason": "Poor material", "share": 17, "usual": 23}], "examples": []}, "summary": ""}], "breakdowns": {"delivery": {"total": 2552, "parts": [["Cancelled by Myntra", 753], ["Late or date pushed back", 744], ["Agent behaviour or no call", 363], ["Marked delivered, not received", 259]]}, "refund": {"total": 708, "parts": [["After cancellation", 205], ["Marked refunded, not received", 149], ["After return", 116], ["Myntra cash or credit", 79]]}, "return_pickup": {"total": 760, "parts": [["Exchange not completed", 340], ["Pickup never came", 101], ["Status failed or not updated", 73], ["Tag or brand mismatch", 68]]}, "wrong_item": {"total": 596, "parts": [["Different product", 544], ["Return then rejected", 86], ["Wrong size", 74], ["Missing or empty", 30]]}, "dispute": {"total": 256, "parts": [["Tag missing", 97], ["Quality check failed", 30], ["Package said untampered", 16]]}, "app_issue": {"total": 261, "parts": [["Login or account blocked", 109], ["Slow, loading or crashing", 103], ["Rewards or features missing", 37], ["Search, filters or images", 68]]}, "quality": {"total": 271, "parts": [["Fake or duplicate", 65], ["Damaged or used", 71], ["Not as shown", 29], ["Poor material", 60]]}}, "public": true, "reviews": []};
+const L = t => D.labels[t] || t;
+const C = t => `var(--c-${t in D.labels ? t : "other"})`;
+const fmt = d => new Date(d + "T00:00").toLocaleDateString("en-IN", {day: "numeric", month: "short"});
+const pct = (a, b) => b ? (100 * a / b) : 0;
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+document.getElementById("range").textContent =
+  `${D.n.toLocaleString("en-IN")} complaints from ${fmt(D.first)} to ${fmt(D.last)} ${D.last.slice(0, 4)}, sorted into problems, tracked weekly and checked for spikes. Updated ${D.updated}.`;
+
+/* theme */
+const themeBtn = document.getElementById("theme");
+function setThemeLabel() { themeBtn.textContent = document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode"; }
+themeBtn.onclick = () => {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = t; setThemeLabel();
+  try { localStorage.setItem("cx-theme", t); } catch {}
+};
+setThemeLabel();
+
+/* KPI tiles */
+const named = D.mix.filter(m => m[0] !== "other");
+const biggest = named[0];
+const cancelled = (D.breakdowns.delivery?.parts || []).find(p => p[0] === "Cancelled by Myntra");
+const kpis = [
+  ["Complaints analysed", D.n.toLocaleString("en-IN"), `${D.weeks.length} weeks of reviews`, "var(--brand-3)"],
+  ["Biggest problem", `${pct(biggest[1], D.n).toFixed(0)}%`, `${L(biggest[0])}: ${biggest[1].toLocaleString("en-IN")} complaints`, C(biggest[0])],
+  ["Cancelled by Myntra", cancelled ? cancelled[1].toLocaleString("en-IN") : "–", cancelled ? `${pct(cancelled[1], D.breakdowns.delivery.total).toFixed(0)}% of delivery complaints` : "", "var(--brand-1)"],
+  ["Spikes flagged", D.flags.length, "unusual weeks, each checked by hand", "var(--brand-2)"],
+];
+const ov = document.getElementById("overview");
+kpis.forEach(([lab, val, sub, col]) => {
+  const c = el("div", "card kpi reveal"); c.style.setProperty("--k", col);
+  c.append(el("div", "lab", lab), el("b", null, String(val)), el("small", null, sub)); ov.appendChild(c);
+});
+
+/* shared tooltip helper */
+function tipRows(tip, title, rows) {
+  tip.replaceChildren(el("b", null, title));
+  rows.forEach(([col, text]) => { const r = el("div", "r"); const d = el("span", "dot"); d.style.background = col; r.append(d, el("span", null, text)); tip.appendChild(r); });
+  tip.style.display = "block";
+}
+
+/* line chart */
+const hidden = new Set(); let focus = null;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const KEYS = Object.keys(D.series);
+const FESTIVE = ["2026-10-12", "2026-11-09"];
+function monthShare(t, prefix) {
+  let a = 0, b = 0;
+  D.weeks.forEach((w, i) => { if (w.startsWith(prefix)) { a += D.series[t][i] * D.weekTotals[i]; b += D.weekTotals[i]; } });
+  return b ? a / b : null;
+}
+function overall(t) { let a = 0, b = 0; D.weeks.forEach((w, i) => { a += D.series[t][i] * D.weekTotals[i]; b += D.weekTotals[i]; }); return a / b; }
+const M1 = D.weeks[0].slice(0, 7), M2 = D.weeks[D.weeks.length - 1].slice(0, 7);
+const mName = p => new Date(p + "-01T00:00").toLocaleDateString("en-IN", {month: "long"});
+function drawTrend() {
+  const box = document.getElementById("trend"), W = box.clientWidth || 900, H = 400, P = {l: 60, r: 170, t: 34, b: 48};
+  const shown = KEYS.filter(t => !hidden.has(t));
+  const yMax = Math.max(10, Math.ceil(Math.max(0, ...shown.flatMap(t => D.series[t])) / 10) * 10);
+  const n = D.weeks.length, iw = W - P.l - P.r, ih = H - P.t - P.b, step = n > 1 ? iw / (n - 1) : iw;
+  const x = i => P.l + (n > 1 ? step * i : iw / 2), y = v => P.t + ih * (1 - v / yMax);
+  let s = `<svg width="${W}" height="${H}" style="display:block;overflow:visible"><defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="var(--c-delivery)" stop-opacity=".25"/><stop offset="1" stop-color="var(--c-delivery)" stop-opacity="0"/></linearGradient></defs>`;
+  const fa = D.weeks.indexOf(FESTIVE[0]), fb = D.weeks.indexOf(FESTIVE[1]);
+  if (fa >= 0 && fb >= fa) {
+    const bx = x(fa) - step / 2, bw = x(fb) - x(fa) + step;
+    s += `<rect x="${bx}" y="${P.t}" width="${bw}" height="${ih}" fill="var(--brand-2)" opacity=".07" rx="8"/>
+      <text x="${bx + bw / 2}" y="${P.t - 12}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--brand-2)">Festive season and sales</text>`;
+  }
+  for (let g = 0; g <= yMax; g += 10)
+    s += `<line x1="${P.l}" x2="${P.l + iw}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)" ${g ? 'stroke-dasharray="3 4"' : ""}/>
+      <text x="${P.l - 10}" y="${y(g) + 4}" text-anchor="end" font-size="11.5" fill="var(--ink-3)">${g}%</text>`;
+  D.weeks.forEach((w, i) => { if (i % 2 === 0) s += `<text x="${x(i)}" y="${H - 26}" text-anchor="middle" font-size="11" fill="var(--ink-3)">${fmt(w)}</text>`; });
+  s += `<text x="${P.l + iw / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="var(--ink-2)">Week starting</text>
+    <text transform="translate(14 ${P.t + ih / 2}) rotate(-90)" text-anchor="middle" font-size="12" fill="var(--ink-2)">Share of that week’s complaints</text>`;
+  if (!hidden.has("delivery") && D.series.delivery) {
+    const v = D.series.delivery;
+    s += `<path d="M${x(0)},${y(0)} ${v.map((p, j) => `L${x(j)},${y(p)}`).join(" ")} L${x(n - 1)},${y(0)} Z" fill="url(#gArea)" opacity="${focus && focus !== "delivery" ? .15 : 1}"/>`;
+  }
+  KEYS.forEach(t => {
+    if (hidden.has(t)) return;
+    const dim = focus && focus !== t, wd = t === focus ? 3.6 : t === "delivery" ? 3 : 2;
+    s += `<polyline class="ln" fill="none" stroke="${C(t)}" stroke-width="${wd}" opacity="${dim ? .12 : 1}" stroke-linejoin="round" stroke-linecap="round" points="${D.series[t].map((p, j) => `${x(j)},${y(p)}`).join(" ")}"/>`;
+  });
+  D.flags.forEach(f => { const i = D.weeks.indexOf(f.week);
+    if (i >= 0 && !hidden.has(f.tag) && D.series[f.tag] && !(focus && focus !== f.tag))
+      s += `<circle cx="${x(i)}" cy="${y(D.series[f.tag][i])}" r="8" fill="none" stroke="${C(f.tag)}" stroke-width="2" stroke-dasharray="3 2"/>`; });
+  if (!hidden.has("delivery") && D.series.delivery && !(focus && focus !== "delivery")) {
+    const v = D.series.delivery, inner = v.slice(1, -1);
+    const hi = 1 + inner.indexOf(Math.max(...inner)), lo = 1 + inner.indexOf(Math.min(...inner));
+    [[lo, "Low", 22], [hi, "Peak", -14]].forEach(([i, word, dy]) => {
+      s += `<circle cx="${x(i)}" cy="${y(v[i])}" r="5.5" fill="var(--c-delivery)" stroke="var(--surface)" stroke-width="2"/>
+        <text x="${x(i)}" y="${y(v[i]) + dy}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${word}: ${v[i]}%</text>`;
+    });
+  }
+  const ends = shown.map(t => ({t, v: D.series[t][n - 1], yy: y(D.series[t][n - 1])})).sort((a, b) => a.yy - b.yy);
+  for (let k = 1; k < ends.length; k++) if (ends[k].yy - ends[k - 1].yy < 16) ends[k].yy = ends[k - 1].yy + 16;
+  for (let k = ends.length - 1; k >= 0; k--) {
+    if (ends[k].yy > P.t + ih) ends[k].yy = P.t + ih;
+    if (k > 0 && ends[k].yy - ends[k - 1].yy < 16) ends[k - 1].yy = ends[k].yy - 16;
+  }
+  ends.forEach(e => {
+    const dim = focus && focus !== e.t, ex = x(n - 1);
+    s += `<g opacity="${dim ? .25 : 1}"><circle cx="${ex}" cy="${y(e.v)}" r="3.5" fill="${C(e.t)}"/>
+      <polyline fill="none" stroke="${C(e.t)}" points="${ex + 5},${y(e.v)} ${ex + 12},${e.yy} ${ex + 16},${e.yy}"/>
+      <text x="${ex + 20}" y="${e.yy + 4}" font-size="12" fill="var(--ink)"><tspan font-weight="700">${e.v}%</tspan> ${esc(L(e.t))}</text></g>`;
+  });
+  s += `<line id="hov" y1="${P.t}" y2="${P.t + ih}" stroke="var(--ink-3)" stroke-dasharray="3 3" visibility="hidden"/>`;
+  shown.forEach(t => s += `<circle class="hd" data-t="${t}" r="5" fill="${C(t)}" stroke="var(--surface)" stroke-width="2" visibility="hidden"/>`);
+  s += `<rect x="${P.l - step / 2}" y="${P.t}" width="${iw + step}" height="${ih}" fill="transparent" id="hit"/></svg><div class="tip"></div>`;
+  box.innerHTML = s;
+  const hit = box.querySelector("#hit"), tip = box.querySelector(".tip"), hov = box.querySelector("#hov");
+  hit.onmousemove = e => {
+    const r = box.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left - P.l) / step)));
+    hov.setAttribute("x1", x(i)); hov.setAttribute("x2", x(i)); hov.setAttribute("visibility", "visible");
+    box.querySelectorAll(".hd").forEach(c => { c.setAttribute("cx", x(i)); c.setAttribute("cy", y(D.series[c.dataset.t][i])); c.setAttribute("visibility", "visible"); });
+    const rows = shown.slice().sort((a, b) => D.series[b][i] - D.series[a][i]).map(t => {
+      const prev = i ? D.series[t][i] - D.series[t][i - 1] : 0;
+      return [C(t), `${L(t)}: ${D.series[t][i]}%${i ? `  (${prev >= 0 ? "+" : ""}${prev.toFixed(1)} vs last week)` : ""}`];
+    });
+    const flag = D.flags.filter(f => f.week === D.weeks[i]).map(f => L(f.tag)).join(", ");
+    tipRows(tip, `Week of ${fmt(D.weeks[i])} · ${D.weekTotals[i]} complaints${flag ? " · spike: " + flag : ""}`, rows);
+    tip.style.top = "10px"; tip.style.left = (x(i) + 300 > W ? x(i) - 310 : x(i) + 16) + "px";
+  };
+  hit.onmouseleave = () => { tip.style.display = "none"; hov.setAttribute("visibility", "hidden"); box.querySelectorAll(".hd").forEach(c => c.setAttribute("visibility", "hidden")); };
+}
+function drawStats() {
+  const tbl = document.getElementById("stats");
+  tbl.innerHTML = `<thead><tr><th>Problem</th><th>Trend</th><th>Average</th><th>Lowest full week</th><th>Highest full week</th><th>${mName(M1)}</th><th>${mName(M2)}</th><th>Change</th></tr></thead>`;
+  const body = el("tbody");
+  KEYS.map(t => ({t, v: D.series[t], avg: overall(t), m1: monthShare(t, M1), m2: monthShare(t, M2)}))
+    .sort((a, b) => Math.abs(b.m2 - b.m1) - Math.abs(a.m2 - a.m1)).forEach(r => {
+    const tr = el("tr"), name = el("td"), nm = el("span", "nm"), d = el("span", "dot"); d.style.background = C(r.t); nm.append(d, el("span", null, L(r.t))); name.appendChild(nm);
+    const full = r.v.slice(1, -1), lo = Math.min(...full), hi = Math.max(...full), max = Math.max(...r.v) || 1;
+    const sp = el("td"); sp.innerHTML = `<svg class="spark" width="96" height="24"><polyline fill="none" stroke="${C(r.t)}" stroke-width="2" stroke-linejoin="round" points="${r.v.map((p, j) => `${2 + j * 92 / (r.v.length - 1)},${22 - 20 * p / max}`).join(" ")}"/></svg>`;
+    const ch = r.m2 - r.m1, c = el("td", ch > 0.5 ? "up" : ch < -0.5 ? "down" : null, `${ch > 0.5 ? "▲ +" : ch < -0.5 ? "▼ " : "● "}${ch.toFixed(1)} pts`);
+    tr.append(name, sp, el("td", null, `${r.avg.toFixed(1)}%`),
+      el("td", null, `${lo}% · ${fmt(D.weeks[1 + full.indexOf(lo)])}`), el("td", null, `${hi}% · ${fmt(D.weeks[1 + full.indexOf(hi)])}`),
+      el("td", null, `${r.m1.toFixed(1)}%`), el("td", null, `${r.m2.toFixed(1)}%`), c);
+    tr.onmouseenter = () => { focus = r.t; drawTrend(); }; tr.onmouseleave = () => { focus = null; drawTrend(); };
+    body.appendChild(tr);
+  });
+  tbl.appendChild(body);
+  const dv = D.series.delivery ? [monthShare("delivery", M1), monthShare("delivery", M2)] : null;
+  document.getElementById("trendlead").textContent = dv
+    ? `Delivery went from ${dv[0].toFixed(0)}% of complaints in ${mName(M1)} to ${dv[1].toFixed(0)}% in ${mName(M2)}, and stayed high after the festive rush. Other problems moved within a few points.`
+    : "How each problem’s share of complaints moved, week by week.";
+}
+const legend = document.getElementById("legend");
+Object.keys(D.series).forEach(t => {
+  const b = el("button"); const d = el("span", "dot"); d.style.background = C(t); b.append(d, el("span", null, L(t)));
+  b.onclick = () => { hidden.has(t) ? hidden.delete(t) : hidden.add(t); b.classList.toggle("off"); drawTrend(); };
+  b.onmouseenter = () => { if (!hidden.has(t)) { focus = t; drawTrend(); } };
+  b.onmouseleave = () => { focus = null; drawTrend(); };
+  legend.appendChild(b);
+});
+
+/* weekly volume bars */
+function drawVolume() {
+  const box = document.getElementById("volume"), W = box.clientWidth || 700, H = 190, P = {l: 44, r: 16, t: 10, b: 28};
+  const n = D.weekTotals.length, max = Math.max(...D.weekTotals), yMax = Math.ceil(max / 100) * 100;
+  const bw = (W - P.l - P.r) / n, y = v => P.t + (H - P.t - P.b) * (1 - v / yMax);
+  let s = `<svg width="${W}" height="${H}" style="display:block">`;
+  for (let g = 0; g <= yMax; g += yMax / 2)
+    s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/><text x="${P.l - 8}" y="${y(g) + 4}" text-anchor="end" font-size="11" fill="var(--ink-3)">${g}</text>`;
+  D.weekTotals.forEach((v, i) => {
+    const bx = P.l + i * bw + 2, w = Math.max(2, bw - 4), top = y(v), base = y(0), r = Math.min(4, w / 2);
+    s += `<path d="M${bx},${base} V${top + r} Q${bx},${top} ${bx + r},${top} H${bx + w - r} Q${bx + w},${top} ${bx + w},${top + r} V${base} Z" fill="var(--neutral-bar)" data-i="${i}" class="vb"/>`;
+    if (i % 2 === 0) s += `<text x="${bx + w / 2}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--ink-3)">${fmt(D.weeks[i])}</text>`;
+  });
+  s += `</svg><div class="tip"></div>`;
+  box.innerHTML = s;
+  const tip = box.querySelector(".tip");
+  box.querySelectorAll(".vb").forEach(b => {
+    b.onmouseenter = () => { const i = +b.dataset.i; b.setAttribute("fill", "var(--brand-2)");
+      tipRows(tip, `Week of ${fmt(D.weeks[i])}`, [["var(--brand-2)", `${D.weekTotals[i]} complaints`]]);
+      tip.style.top = "4px"; tip.style.left = Math.min(W - 170, P.l + i * bw) + "px"; };
+    b.onmouseleave = () => { b.setAttribute("fill", "var(--neutral-bar)"); tip.style.display = "none"; };
+  });
+}
+
+/* horizontal bar helper */
+function hbar(parent, label, value, max, col, valueText, withDot = true) {
+  const row = el("div", "hbar"), name = el("div", "n");
+  if (withDot) { const d = el("span", "dot"); d.style.background = col; name.appendChild(d); }
+  name.appendChild(el("span", null, label));
+  const t = el("div", "t"), f = el("div", "f"); f.style.background = col; f.dataset.w = `${max ? 100 * value / max : 0}%`; t.appendChild(f);
+  row.append(name, t, el("div", "v", valueText)); row.title = `${label}: ${valueText}`; parent.appendChild(row); return row;
+}
+const mix = document.getElementById("mix"), mixMax = D.mix[0][1];
+D.mix.forEach(([t, n]) => hbar(mix, L(t), n, mixMax, C(t), `${pct(n, D.n).toFixed(1)}%`));
+
+/* spike cards */
+const sc = document.getElementById("spikecards");
+D.flags.slice().reverse().forEach(f => {
+  const c = el("div", "card spike reveal"); c.style.setProperty("--k", C(f.tag));
+  const top = el("div", "top"), pill = el("span", "pill"), d = el("span", "dot"); d.style.background = C(f.tag);
+  pill.append(d, el("span", null, L(f.tag))); top.append(pill, el("span", "wk", `Week of ${fmt(f.week)}`));
+  const cmp = el("div", "cmp"), a = el("div"), u = el("div", "u"), k = el("div");
+  a.append(el("b", null, `${(100 * f.share).toFixed(1)}%`), "that week"); u.append(el("b", null, `${(100 * f.usual).toFixed(1)}%`), "usual");
+  k.append(el("b", null, String(f.count)), "complaints"); cmp.append(a, u, k);
+  const j = f.jumped || {}, tt = j.top;
+  c.append(top, cmp, el("div", "why", tt ? `Biggest rise: ${tt.reason}, ${tt.share}% of these complaints (usually ${tt.usual}%)` : (D.public ? "No single sub-reason stands out." : "No single sub-reason stands out; read the quotes.")));
+  (j.examples || []).slice(0, 2).forEach(q => c.appendChild(el("div", "quote", `“${q}”`)));
+  if (!(j.examples || []).length && (j.reasons || []).length) c.appendChild(el("div", "quote", (j.reasons || []).slice(0, 3).map(x => `${x.reason}: ${x.share}% (usually ${x.usual}%)`).join(" · ")));
+  sc.appendChild(c);
+});
+
+/* root cause cards */
+const titles = {delivery: "Inside delivery", refund: "Inside refunds", return_pickup: "Inside return pickups", wrong_item: "Inside wrong items",
+  dispute: "Why returns were rejected", app_issue: "Inside app problems", quality: "Inside quality"};
+const br = document.getElementById("breaks");
+Object.entries(D.breakdowns).sort((a, b) => b[1].total - a[1].total).forEach(([t, b]) => {
+  const c = el("div", "card rc reveal"); c.style.setProperty("--k", C(t));
+  const head = el("div", "head"); head.append(el("h3", null, titles[t] || L(t)), el("span", "cnt", `${b.total.toLocaleString("en-IN")} complaints`));
+  c.append(head);
+  const body = el("div"); body.style.marginTop = "8px";
+  b.parts.slice().sort((x, y) => y[1] - x[1]).forEach(([name, n]) => {
+    const r = hbar(body, name, n, b.total, C(t), `${pct(n, b.total).toFixed(0)}%`, false);
+    const lbl = r.querySelector(".n"); lbl.className = "lbl"; r.prepend(lbl);
+  });
+  c.appendChild(body); br.appendChild(c);
+});
+
+/* reviews */
+const ftag = document.getElementById("ftag"), fq = document.getElementById("fq"), chips = document.getElementById("chips");
+ftag.appendChild(new Option("All problems", ""));
+D.mix.forEach(([t, n]) => ftag.appendChild(new Option(`${L(t)} (${n.toLocaleString("en-IN")})`, t)));
+["refund upi", "cancel", "tag", "exchange", "wrong product", "login"].forEach(w => {
+  const b = el("button", null, w); b.onclick = () => { fq.value = fq.value === w ? "" : w; shown = 25; render(); }; chips.appendChild(b);
+});
+let shown = 25;
+function render() {
+  if (D.public) return;
+  const q = fq.value.toLowerCase().split(/\s+/).filter(Boolean), t = ftag.value;
+  chips.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.textContent === fq.value));
+  const hits = D.reviews.filter(r => (!t || r[2] === t) && q.every(w => r[3].toLowerCase().includes(w)));
+  document.getElementById("count").textContent = `${hits.length.toLocaleString("en-IN")} matching complaints, newest first`;
+  const list = document.getElementById("list"); list.replaceChildren();
+  hits.slice(0, shown).forEach(r => {
+    const div = el("div", "rev"), meta = el("div", "meta"), pill = el("span", "pill"), d = el("span", "dot");
+    pill.style.setProperty("--k", C(r[2])); d.style.background = C(r[2]); pill.append(d, el("span", null, L(r[2])));
+    meta.append(el("span", null, fmt(r[0])), el("span", "stars", "★".repeat(+r[1]) + "☆".repeat(5 - r[1])), pill);
+    div.append(meta, el("div", null, r[3])); list.appendChild(div);
+  });
+  document.getElementById("more").style.display = hits.length > shown ? "" : "none";
+}
+document.getElementById("more").onclick = () => { shown += 50; render(); };
+if (D.public) {
+  const sec = document.getElementById("reviews"), card = sec.nextElementSibling;
+  card.replaceChildren(el("p", "note", "This is the public version. It shows counts and charts only: the review texts belong to the people who wrote them and are not republished here."));
+  sec.querySelector("span").textContent = "Not shown on the public version";
+}
+ftag.onchange = fq.oninput = () => { shown = 25; render(); };
+
+
+/* live section */
+(function () {
+  const lv = D.live, dy = D.daily;
+  if (!lv || !dy) return;
+  const ago = (Date.now() - new Date(D.updatedIso)) / 36e5;
+  const fr = document.getElementById("fresh");
+  fr.style.setProperty("--k", ago < 26 ? "#15803d" : "#d97706");
+  fr.append(el("i"), el("span", null, ago < 1 ? "Updated just now" : ago < 26 ? `Updated ${Math.round(ago)} h ago` :
+    `Updated ${Math.round(ago / 24)} days ago. Run run_daily.py to refresh`));
+  document.getElementById("livenote").textContent =
+    `${lv.recent_n} complaints from the last ${lv.recent_days} days (to ${fmt(lv.last_day)}), compared with ${lv.base_n.toLocaleString("en-IN")} from the ${lv.base_days} days before. Alert means the rise is too big to be chance.`;
+  const box = document.getElementById("scores");
+  const max = Math.max(1, ...lv.scores.flatMap(x => [x.recent, x.usual]));
+  const ST = {alert: ["▲", "Alert"], watch: ["▲", "Watch"], normal: ["●", "Normal"], better: ["▼", "Better"]};
+  const order = {alert: 0, watch: 1, normal: 2, better: 3};
+  lv.scores.filter(x => x.tag !== "other").sort((a, b) => order[a.status] - order[b.status] || b.recent - a.recent).forEach(x => {
+    const row = el("div", "score"), nm = el("div", "nm"), d = el("span", "dot");
+    d.style.background = C(x.tag); nm.append(d, el("span", null, L(x.tag)));
+    const bar = el("div", "cmpbar"); bar.style.setProperty("--k", C(x.tag));
+    const now = el("div", "now"), us = el("div", "usual");
+    now.style.width = `${78 * x.recent / max}%`; us.style.width = `${78 * x.usual / max}%`;
+    const a = el("small", null, `${x.recent}%`), b = el("small", null, `${x.usual}%`);
+    a.style.cssText = `top:-2px;left:calc(${78 * x.recent / max}% + 6px)`; b.style.cssText = `top:10px;left:calc(${78 * x.usual / max}% + 6px)`;
+    bar.append(now, us, a, b);
+    const st = el("span", "status " + x.status, `${ST[x.status][0]} ${ST[x.status][1]}`);
+    st.title = `z-score ${x.z}: ${x.count} complaints in the last ${lv.recent_days} days`;
+    row.title = `${L(x.tag)}: ${x.recent}% in the last ${lv.recent_days} days vs ${x.usual}% usually (${x.count} complaints)`;
+    row.append(nm, bar, st); box.appendChild(row);
+  });
+
+  function drawDaily() {
+    const bx = document.getElementById("dailychart"), W = bx.clientWidth || 600, H = 400, P = {l: 40, r: 10, t: 12, b: 30};
+    const n = dy.days.length, mx = Math.max(10, ...dy.totals), yMax = Math.ceil(mx / 20) * 20;
+    const bw = (W - P.l - P.r) / n, y = v => P.t + (H - P.t - P.b) * (1 - v / yMax);
+    let s = `<svg width="${W}" height="${H}" style="display:block">`;
+    for (let g = 0; g <= yMax; g += yMax / 4)
+      s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)" ${g ? 'stroke-dasharray="3 4"' : ""}/><text x="${P.l - 8}" y="${y(g) + 4}" text-anchor="end" font-size="11" fill="var(--ink-3)">${Math.round(g)}</text>`;
+    const avg = dy.totals.slice(0, -lv.recent_days).reduce((a, b) => a + b, 0) / Math.max(1, n - lv.recent_days);
+    dy.totals.forEach((v, i) => {
+      const x0 = P.l + i * bw + 1.5, w = Math.max(2, bw - 3), top = y(v), base = y(0), r = Math.min(4, w / 2, base - top);
+      const recent = i >= n - lv.recent_days;
+      s += v ? `<path class="db" data-i="${i}" d="M${x0},${base} V${top + r} Q${x0},${top} ${x0 + r},${top} H${x0 + w - r} Q${x0 + w},${top} ${x0 + w},${top + r} V${base} Z" fill="${recent ? "var(--brand-1)" : "var(--neutral-bar)"}"/>` : "";
+      if (i % 5 === 0 || i === n - 1) s += `<text x="${x0 + w / 2}" y="${H - 9}" text-anchor="middle" font-size="11" fill="var(--ink-3)">${fmt(dy.days[i])}</text>`;
+    });
+    s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--brand-2)" stroke-dasharray="5 4" stroke-width="1.5"/>
+      <text x="${P.l + 6}" y="${y(avg) - 7}" font-size="11.5" font-weight="700" fill="var(--brand-2)" stroke="var(--surface)" stroke-width="4" paint-order="stroke">Average ${Math.round(avg)} a day</text>`;
+    s += `</svg><div class="tip"></div>`;
+    bx.innerHTML = s;
+    const tip = bx.querySelector(".tip");
+    bx.querySelectorAll(".db").forEach(b => {
+      b.onmouseenter = () => {
+        const i = +b.dataset.i, by = Object.entries(dy.by_tag[dy.days[i]] || {}).sort((a, c) => c[1] - a[1]).slice(0, 3);
+        b.style.opacity = .75;
+        tipRows(tip, `${fmt(dy.days[i])} · ${dy.totals[i]} complaints`, by.map(([t, k]) => [C(t), `${L(t)}: ${k}`]));
+        tip.style.top = "6px"; tip.style.left = Math.min(W - 190, P.l + i * bw) + "px";
+      };
+      b.onmouseleave = () => { b.style.opacity = 1; tip.style.display = "none"; };
+    });
+  }
+  drawDaily(); window.addEventListener("resize", () => { clearTimeout(window._dd); window._dd = setTimeout(drawDaily, 120); });
+})();
+/* reload every 30 minutes, so a scheduled run shows up without pressing refresh */
+setTimeout(() => location.reload(), 30 * 60 * 1000);
+
+/* draw + animations */
+function drawAll() { drawTrend(); drawVolume(); }
+drawStats();
+drawAll(); render();
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 120); });
+
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add("in");
+  e.target.querySelectorAll(".f").forEach(f => f.style.width = f.dataset.w);
+  io.unobserve(e.target);
+}), {threshold: .12}) : null;
+document.querySelectorAll(".reveal, .card").forEach(x => io ? io.observe(x) : (x.classList.add("in"), x.querySelectorAll(".f").forEach(f => f.style.width = f.dataset.w)));
+
+/* highlight the section you are in */
+const links = [...document.querySelectorAll("#links a")];
+const spy = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
+}), {rootMargin: "-40% 0px -55% 0px"}) : null;
+["overview", "live", "trends", "spikes", "causes", "reviews"].forEach(id => { const s = document.getElementById(id); if (s && spy) spy.observe(s); });
+</script>
+</body>
+</html>

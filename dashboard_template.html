@@ -440,8 +440,9 @@ D.flags.slice().reverse().forEach(f => {
   a.append(el("b", null, `${(100 * f.share).toFixed(1)}%`), "that week"); u.append(el("b", null, `${(100 * f.usual).toFixed(1)}%`), "usual");
   k.append(el("b", null, String(f.count)), "complaints"); cmp.append(a, u, k);
   const j = f.jumped || {}, tt = j.top;
-  c.append(top, cmp, el("div", "why", tt ? `Biggest rise: ${tt.reason}, ${tt.share}% of these complaints (usually ${tt.usual}%)` : "No single sub-reason stands out; read the quotes."));
+  c.append(top, cmp, el("div", "why", tt ? `Biggest rise: ${tt.reason}, ${tt.share}% of these complaints (usually ${tt.usual}%)` : (D.public ? "No single sub-reason stands out." : "No single sub-reason stands out; read the quotes.")));
   (j.examples || []).slice(0, 2).forEach(q => c.appendChild(el("div", "quote", `“${q}”`)));
+  if (!(j.examples || []).length && (j.reasons || []).length) c.appendChild(el("div", "quote", (j.reasons || []).slice(0, 3).map(x => `${x.reason}: ${x.share}% (usually ${x.usual}%)`).join(" · ")));
   sc.appendChild(c);
 });
 
@@ -470,6 +471,7 @@ D.mix.forEach(([t, n]) => ftag.appendChild(new Option(`${L(t)} (${n.toLocaleStri
 });
 let shown = 25;
 function render() {
+  if (D.public) return;
   const q = fq.value.toLowerCase().split(/\s+/).filter(Boolean), t = ftag.value;
   chips.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.textContent === fq.value));
   const hits = D.reviews.filter(r => (!t || r[2] === t) && q.every(w => r[3].toLowerCase().includes(w)));
@@ -484,6 +486,11 @@ function render() {
   document.getElementById("more").style.display = hits.length > shown ? "" : "none";
 }
 document.getElementById("more").onclick = () => { shown += 50; render(); };
+if (D.public) {
+  const sec = document.getElementById("reviews"), card = sec.nextElementSibling;
+  card.replaceChildren(el("p", "note", "This is the public version. It shows counts and charts only: the review texts belong to the people who wrote them and are not republished here."));
+  sec.querySelector("span").textContent = "Not shown on the public version";
+}
 ftag.onchange = fq.oninput = () => { shown = 25; render(); };
 
 

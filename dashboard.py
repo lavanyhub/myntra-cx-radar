@@ -10,7 +10,7 @@ LABELS = {"delivery": "Delivery", "other": "Other / vague", "return_pickup": "Re
           "quality": "Quality", "dispute": "Rejected return", "app_issue": "App issue",
           "pricing_fees": "Fees & pricing", "size_fit": "Size & fit"}
 
-def build(rows, flags, summaries):
+def build(rows, flags, summaries, public=False, out=None):
     weeks = weekly(rows)
     totals = Counter(r["tag"] for r in rows)
     top = [t for t, _ in totals.most_common() if t != "other"][:6]
@@ -25,13 +25,20 @@ def build(rows, flags, summaries):
         "series": {t: [round(100 * c[t] / sum(c.values()), 1) for c in weeks.values()] for t in top},
         "weekTotals": [sum(c.values()) for c in weeks.values()],
         "mix": totals.most_common(),
-        "flags": [dict(f, summary=summaries.get(f"{f['week']}|{f['tag']}", "")) for f in flags],
+        "flags": [dict(f, summary="" if public else summaries.get(f"{f['week']}|{f['tag']}", ""),
+                       jumped=dict(f.get("jumped") or {}, examples=[] if public else (f.get("jumped") or {}).get("examples", [])))
+                  for f in flags],
         "breakdowns": {t: breakdown(rows, t) for t in SUBS},
-        "reviews": [[r["date"], r["rating"], r["tag"], r["review"]] for r in sorted(rows, key=lambda r: r["date"], reverse=True)],
+        "public": public,
+        "reviews": [] if public else [[r["date"], r["rating"], r["tag"], r["review"]] for r in sorted(rows, key=lambda r: r["date"], reverse=True)],
     }
     page = open(os.path.join(HERE, "dashboard_template.html"), encoding="utf-8").read()
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    out = os.path.join(HERE, "outputs", "dashboard.html")
+    html = page.replace("__DATA__", blob)
+    if public:
+        html = html.replace("../wrong_item/checker.html", "packing-check.html")
+    out = out or os.path.join(HERE, "outputs", "dashboard.html")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
-        f.write(page.replace("__DATA__", blob))
+        f.write(html)
     return out
