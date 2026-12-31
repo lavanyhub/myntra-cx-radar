@@ -2,7 +2,7 @@ name: Daily update
 
 on:
   schedule:
-    - cron: "30 15 * * *"   # 15:30 UTC = 9:00 PM India time, every day
+    - cron: "17 15 * * *"   # 15:17 UTC = 8:47 PM India time. Off the half hour, when GitHub is busy and can skip runs
   workflow_dispatch:         # also lets you run it by hand from the Actions tab
     inputs:
       telegram_test:
