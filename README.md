@@ -4,6 +4,22 @@ Finds what makes Myntra customers angry, spots unusual weeks early, and suggests
 
 Built as a portfolio project for the Myntra Business Analyst Intern (Customer Experience) role. Not affiliated with Myntra.
 
+**Live public dashboard:** https://lavanyhub.github.io/myntra-cx-radar/ · **Packing check:** https://lavanyhub.github.io/myntra-cx-radar/packing-check.html
+
+Updated every night at 9 PM India time by GitHub Actions (`.github/workflows/daily.yml` → `cloud_run.py`). The public version keeps only text-free data (`data_public/events.csv`: date, rating, problem, sub-reasons), never the review texts.
+
+## Rules or a trained model?
+
+Tested on 300 more reviews that the rules were never tuned on (`train_model.py`, 5-fold cross-validation, labels by Claude):
+
+| Tagger | Accuracy |
+|---|---|
+| Keyword rules | 70% |
+| Trained model (TF-IDF + logistic regression) | 66% |
+| Hybrid: model when confident, rules otherwise | 72% |
+
+The model is far better on delivery (93% vs 79%) but weak on small groups like rejected returns and quality, which have too few examples. The hybrid's 2-point gain is about 6 reviews, too small to trust, so the rules stay. More labelled examples of the small groups is the next step.
+
 ## What's real and what's a prototype
 
 | Part | Status |
