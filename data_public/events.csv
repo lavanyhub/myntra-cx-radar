@@ -7171,6 +7171,7 @@ f9c4d5fdc4ef,2026-12-29,1,refund,After cancellation
 0adc92b14891,2026-12-30,1,quality,
 0bc589ce6220,2026-12-30,1,support,
 0d14f9402e22,2026-12-30,1,wrong_item,Different product
+0ef4c46db0ef,2026-12-30,1,other,
 13dab0cba3f0,2026-12-30,1,return_pickup,Status failed or not updated
 204fd9225772,2026-12-30,1,delivery,
 20bc8370cb52,2026-12-30,1,delivery,
@@ -7178,20 +7179,27 @@ f9c4d5fdc4ef,2026-12-29,1,refund,After cancellation
 283f818883de,2026-12-30,1,delivery,
 30adb5101b51,2026-12-30,1,other,
 32b5b358fc69,2026-12-30,1,app_issue,"Slow, loading or crashing"
+33c824eb9b3e,2026-12-30,1,other,
 3e200449991c,2026-12-30,1,delivery,Late or date pushed back
+3e2c5e27fa11,2026-12-30,1,refund,"After cancellation;Marked refunded, not received"
 4204c2dac509,2026-12-30,1,wrong_item,Different product
 423b43982712,2026-12-30,1,dispute,Tag missing
+470067e86f97,2026-12-30,1,delivery,
 4deec74014ef,2026-12-30,1,wrong_item,Different product
 5775e00bb69d,2026-12-30,1,other,
 57e96102cf20,2026-12-30,1,wrong_item,Different product;Wrong size
+58256b2876e3,2026-12-30,1,return_pickup,Exchange not completed
 59dd91474db4,2026-12-30,1,refund,"Marked refunded, not received"
 5de6f72b1410,2026-12-30,1,delivery,Late or date pushed back;Agent behaviour or no call
+5e08a7bd24a8,2026-12-30,1,return_pickup,Exchange not completed
 60ee1e9a5108,2026-12-30,1,other,
 6b0d718ad001,2026-12-30,1,support,
 6b22aae51009,2026-12-30,1,delivery,
 6c858ff392f3,2026-12-30,1,return_pickup,Exchange not completed
 6c8befc89947,2026-12-30,1,delivery,Cancelled by Myntra
+7e4a4850db3f,2026-12-30,1,support,
 8239f3b8ad45,2026-12-30,1,refund,"Marked refunded, not received;Myntra cash or credit"
+83fa98edfc86,2026-12-30,1,refund,
 840af40d6eff,2026-12-30,1,delivery,
 8d1a3703c560,2026-12-30,1,delivery,Cancelled by Myntra
 8e0665a93f96,2026-12-30,1,delivery,
@@ -7205,8 +7213,12 @@ b604331ad407,2026-12-30,1,return_pickup,
 c3c0c26e3d82,2026-12-30,1,wrong_item,Different product
 c5f35855adb1,2026-12-30,1,refund,After cancellation
 dd63a3e0ae98,2026-12-30,1,delivery,
+dec76d3524b1,2026-12-30,1,other,
 e38699d54692,2026-12-30,1,size_fit,
 e535a46c64e3,2026-12-30,1,support,
+e56914b52dcb,2026-12-30,1,delivery,
 e687895bcfc5,2026-12-30,1,wrong_item,
 eb188a06c24a,2026-12-30,1,other,
 f31e126649e9,2026-12-30,1,app_issue,Login or account blocked
+f510686d3f5e,2026-12-30,1,dispute,Quality check failed
+fd2393f9d02c,2026-12-30,1,delivery,
