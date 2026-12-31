@@ -3,7 +3,12 @@ name: Daily update
 on:
   schedule:
     - cron: "30 15 * * *"   # 15:30 UTC = 9:00 PM India time, every day
-  workflow_dispatch: {}      # also lets you run it by hand from the Actions tab
+  workflow_dispatch:         # also lets you run it by hand from the Actions tab
+    inputs:
+      telegram_test:
+        description: "Send a Telegram test message"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -21,7 +26,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python cloud_run.py
+        run: python cloud_run.py ${{ inputs.telegram_test && '--telegram-test' || '' }}
       - name: Save the new data and site
         run: |
           git config user.name "cx-radar-bot"

@@ -36,6 +36,10 @@ def collect(events, max_fetch=20000):
 
 def main():
     t0 = time.time()
+    if "--telegram-test" in sys.argv:
+        ok = helpers.send_telegram("Myntra CX Radar is connected. You'll get a message here when a problem spikes.\n"
+                                   "Live dashboard: https://lavanyhub.github.io/myntra-cx-radar/")
+        print("[0] Telegram test message", "sent" if ok else "NOT sent: secrets missing")
     events = pdata.load()
     print(f"[1] {len(events)} complaints on file (text-free)")
     if "--offline" not in sys.argv:
