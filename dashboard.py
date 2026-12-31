@@ -1,0 +1,34 @@
+"""Build outputs/dashboard.html: one self-contained page, open it in any browser."""
+import json, os
+from collections import Counter
+from datetime import datetime
+from analysis import weekly, breakdown, SUBS
+
+HERE = os.path.dirname(__file__)
+LABELS = {"delivery": "Delivery", "other": "Other / vague", "return_pickup": "Return pickup",
+          "refund": "Refund", "wrong_item": "Wrong item", "support": "Customer support",
+          "quality": "Quality", "dispute": "Rejected return", "app_issue": "App issue",
+          "pricing_fees": "Fees & pricing", "size_fit": "Size & fit"}
+
+def build(rows, flags, summaries):
+    weeks = weekly(rows)
+    totals = Counter(r["tag"] for r in rows)
+    top = [t for t, _ in totals.most_common() if t != "other"][:6]
+    data = {
+        "updated": datetime.now().strftime("%d %b %Y, %H:%M"),
+        "first": min(r["date"] for r in rows), "last": max(r["date"] for r in rows),
+        "n": len(rows), "labels": LABELS,
+        "weeks": list(weeks),
+        "series": {t: [round(100 * c[t] / sum(c.values()), 1) for c in weeks.values()] for t in top},
+        "weekTotals": [sum(c.values()) for c in weeks.values()],
+        "mix": totals.most_common(),
+        "flags": [dict(f, summary=summaries.get(f"{f['week']}|{f['tag']}", "")) for f in flags],
+        "breakdowns": {t: breakdown(rows, t) for t in SUBS},
+        "reviews": [[r["date"], r["rating"], r["tag"], r["review"]] for r in sorted(rows, key=lambda r: r["date"], reverse=True)],
+    }
+    page = open(os.path.join(HERE, "dashboard_template.html"), encoding="utf-8").read()
+    blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    out = os.path.join(HERE, "outputs", "dashboard.html")
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(page.replace("__DATA__", blob))
+    return out

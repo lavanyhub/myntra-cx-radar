@@ -1,0 +1,69 @@
+# Myntra CX Radar
+
+Finds what makes Myntra customers angry, spots unusual weeks early, and suggests fixes, using **7,204 real Google Play complaints** (1–3 stars, 10 Sept to 31 Dec 2026).
+
+Built as a portfolio project for the Myntra Business Analyst Intern (Customer Experience) role. Not affiliated with Myntra.
+
+## What's real and what's a prototype
+
+| Part | Status |
+|---|---|
+| Complaint data, tagging, weekly trends, spike alerts, dashboard | **Real data** |
+| Daily run that collects new reviews and alerts on Telegram | **Working**, runs on real new reviews |
+| Dispute desk (`disputes/desk.py`) | **Prototype**: the policy is designed from 256 real rejected-return complaints, but real Myntra decisions aren't available to test it against |
+| Packing check (`wrong_item/checker.html`) | **Prototype**: real barcode scan and colour check with a webcam, on test orders |
+
+## Main findings
+
+1. **Myntra-side cancellations cause about 13% of all complaints.** They show up as a delivery complaint, then often a refund complaint.
+2. **A wrong item often ends in a rejected return.** 14% of wrong-item complaints say the return was then refused; 38% of rejected returns are about missing tags.
+3. **Exchanges fail more than returns.** 45% of pickup complaints are about exchanges.
+4. **Delivery complaints jumped** from about 25% of complaints in late September to 37–41% from mid-October (festive season) and stayed there.
+
+Full write-up with evidence and recommendations: see the project doc.
+
+## How it works
+
+```
+Google Play reviews -> clean (no names, masked numbers) -> tag one problem each (keyword rules)
+  -> weekly share per problem -> flag unusual weeks -> explain the spike -> alert + dashboard
+```
+
+**Why keyword rules, not AI, for tagging.** On 20 unseen reviews: rules matched hand tags 18/20 in under 1 ms each; llama3.1 8B 17/20 at 6.3 s each; llama3.2 3B 14/20. Same accuracy, thousands of times faster.
+
+**Why no AI in the alerts by default.** gemma3:1b summaries were vague or wrong (it called a login spike "crashes"). Alerts instead show which sub-reason rose and real customer quotes. Turn gemma on with `CX_AI=1`.
+
+**Spike rule.** A week is flagged when a problem's share beats its own earlier average + 2 standard deviations, with 20+ complaints. With about 140 checks, a few flags happen by chance, so every alert is read before acting. Of 4 historical flags, 3 were real and 1 was noise.
+
+## Run it
+
+```
+pip install google-play-scraper
+python run_daily.py            # collect new reviews, tag, find spikes, alert, rebuild dashboard
+python run_daily.py --offline  # rebuild from saved data only
+python disputes/desk.py --test # dispute policy on 6 example cases
+```
+
+Open `outputs/dashboard.html` and `wrong_item/checker.html` in a browser.
+
+**Telegram alerts:** create a bot with @BotFather, then set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` before running. Without them the alert is saved to `outputs/latest_alert.txt`.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `tagger.py` | One tag per complaint, rules checked in priority order |
+| `store.py` | Load, save, collect new reviews |
+| `analysis.py` | Weekly trend, spike detection, spike explanation, breakdowns |
+| `dashboard.py`, `dashboard_template.html` | Builds the dashboard page |
+| `run_daily.py` | The daily pipeline |
+| `helpers.py` | Optional gemma summaries, Telegram |
+| `disputes/desk.py` | Evidence-based dispute decisions with human approval and a log |
+| `wrong_item/checker.html` | Barcode and colour check before shipping, saves packing photos |
+
+## Limits
+
+- Reviews show what made people angry enough to write, not how often each problem happens. Size and fit is under 1% of complaints though it's a common return reason.
+- No order, brand, SKU or city data, so causes come from what customers wrote.
+- Tagging accuracy is roughly 65–90% depending on the sample.
+- Raw review text is not published here; Google Play's terms limit reuse.

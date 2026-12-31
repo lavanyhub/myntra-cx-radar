@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Myntra CX Radar</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f6f8;--card:#fff;--ink:#1d1d22;--muted:#6b6b76;--line:#e4e4ea;--accent:#e8336d;--warn:#b45309;--ok:#15803d;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#121216;--card:#1c1c22;--ink:#ececf1;--muted:#9a9aa6;--line:#2c2c35;--accent:#ff5c8d;--warn:#f59e0b;--ok:#4ade80;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0}h2{font-size:17px;margin:0 0 4px}.sub{color:var(--muted);margin:4px 0 0}
+.note{color:var(--muted);font-size:13px;margin:0 0 14px}
+.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:22px 0}
+.two{grid-template-columns:2fr 1fr}@media(max-width:860px){.two{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.kpi b{display:block;font-size:28px;letter-spacing:-.5px}.kpi span{color:var(--muted);font-size:13px}
+section{margin-top:16px}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-size:12px;font-weight:600;white-space:nowrap}
+.bars .row{display:grid;grid-template-columns:1fr 52px;gap:8px;align-items:center;margin:7px 0;font-size:13px}
+.track{grid-column:1/-1;height:7px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:-3px}
+.fill{height:100%;background:var(--accent);border-radius:9px}
+.summary{white-space:pre-line;color:var(--ink);font-size:13px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+select,input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
+input{flex:1;min-width:200px}.rev{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.meta{color:var(--muted);font-size:12px;margin-bottom:3px}.chart{position:relative;height:320px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Myntra CX Radar</h1>
+  <p class="sub" id="range"></p>
+  <div class="grid kpis" id="kpis"></div>
+
+  <div class="grid two">
+    <div class="card"><h2>Share of complaints by problem, per week</h2>
+      <p class="note">Click a name to hide or show it. Each week adds up to 100% with the groups not shown.</p>
+      <div class="chart"><canvas id="trend"></canvas></div></div>
+    <div class="card"><h2>All complaints by problem</h2><p class="note" id="mixnote"></p>
+      <div class="bars" id="mix"></div></div>
+  </div>
+
+  <section class="card"><h2>Spike alerts</h2>
+    <p class="note">A week is flagged when a problem’s share beats its own earlier average by two standard deviations, with at least 20 complaints. Summaries are written by gemma3:1b on this laptop and should be read before acting.</p>
+    <div class="scroll"><table id="flags"><thead><tr><th>Week of</th><th>Problem</th><th>Share</th><th>Usual</th><th>Complaints</th><th>What the reviews say</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section><div class="grid kpis" id="breaks" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:0"></div></section>
+
+  <section class="card"><h2>Read the complaints</h2>
+    <div class="controls"><select id="ftag"></select><input id="fq" placeholder="Search words, e.g. refund upi"></div>
+    <p class="note" id="count"></p><div id="list"></div>
+  </section>
+  <p class="note" style="margin-top:20px">Data: 1–3 star Google Play reviews of the Myntra Android app (India). Reviews show what made customers angry enough to write, not how often each problem happens. Not affiliated with Myntra.</p>
+</div>
+<script>
+const D = __DATA__;
+const L = t => D.labels[t] || t;
+const fmt = d => new Date(d + "T00:00").toLocaleDateString("en-IN", {day:"numeric", month:"short"});
+document.getElementById("range").textContent = `${D.n.toLocaleString("en-IN")} complaints · ${fmt(D.first)} to ${fmt(D.last)} ${D.last.slice(0,4)} · updated ${D.updated}`;
+
+const top = D.mix.filter(m => m[0] !== "other")[0];
+const kpis = [[D.n.toLocaleString("en-IN"), "complaints analysed"],
+  [`${(100*top[1]/D.n).toFixed(0)}%`, `are about ${L(top[0]).toLowerCase()}, the biggest problem`],
+  [D.flags.length, "weekly spikes flagged"],
+  [D.weeks.length, "weeks tracked"]];
+document.getElementById("kpis").innerHTML = kpis.map(k => `<div class="card kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
+
+const css = getComputedStyle(document.documentElement);
+const palette = ["#e8336d","#3b82f6","#f59e0b","#10b981","#8b5cf6","#64748b"];
+Chart.defaults.color = css.getPropertyValue("--muted"); Chart.defaults.borderColor = css.getPropertyValue("--line");
+new Chart(document.getElementById("trend"), {type:"line",
+  data:{labels:D.weeks.map(fmt), datasets:Object.entries(D.series).map(([t,v],i)=>({label:L(t),data:v,borderColor:palette[i],backgroundColor:palette[i],tension:.3,pointRadius:2,borderWidth:i?1.6:3}))},
+  options:{maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+    plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y}%`,footer:it=>`${D.weekTotals[it[0].dataIndex]} complaints that week`}}},
+    scales:{y:{ticks:{callback:v=>v+"%"},beginAtZero:true}}}});
+
+const max = D.mix[0][1];
+document.getElementById("mixnote").textContent = "Each complaint has one tag: the problem that started the trouble.";
+document.getElementById("mix").innerHTML = D.mix.map(([t,n]) => `<div class="row"><span>${L(t)}</span><span style="text-align:right">${(100*n/D.n).toFixed(1)}%</span><div class="track"><div class="fill" style="width:${100*n/max}%"></div></div></div>`).join("");
+
+const tb = document.querySelector("#flags tbody");
+D.flags.slice().reverse().forEach(f => {
+  const tr = document.createElement("tr");
+  [fmt(f.week), null, (100*f.share).toFixed(1)+"%", (100*f.usual).toFixed(1)+"%", f.count, null].forEach((v,i) => {
+    const td = document.createElement("td");
+    if (i === 1) td.innerHTML = `<span class="pill"></span>`, td.firstChild.textContent = L(f.tag);
+    else if (i === 5) {
+      td.className = "summary";
+      const j = f.jumped || {}, t = j.top;
+      const why = t ? `Biggest rise: ${t.reason}, ${t.share}% of these (usually ${t.usual}%)` : "No single sub-reason stands out";
+      const q = (j.examples || []).slice(0, 2).map(x => `“${x}”`).join("\n");
+      td.textContent = why + (q ? `\n${q}` : "") + (f.summary ? `\nAI guess: ${f.summary}` : "");
+    }
+    else td.textContent = v;
+    tr.appendChild(td);
+  });
+  tb.appendChild(tr);
+});
+
+const titles = {delivery:"Inside delivery complaints", refund:"Inside refund complaints", return_pickup:"Inside pickup complaints", wrong_item:"Inside wrong-item complaints", dispute:"Why returns were rejected", app_issue:"Inside app complaints", quality:"Inside quality complaints"};
+document.getElementById("breaks").innerHTML = Object.entries(D.breakdowns).map(([t,b]) =>
+  `<div class="card"><h2>${titles[t]}</h2><p class="note">${b.total.toLocaleString("en-IN")} complaints. Keyword matches, can overlap.</p><div class="bars">${
+    b.parts.map(([name,n]) => `<div class="row"><span>${name}</span><span style="text-align:right">${b.total?(100*n/b.total).toFixed(0):0}%</span><div class="track"><div class="fill" style="width:${b.total?100*n/b.total:0}%"></div></div></div>`).join("")}</div></div>`).join("");
+
+const ftag = document.getElementById("ftag"), fq = document.getElementById("fq");
+ftag.innerHTML = `<option value="">All problems</option>` + D.mix.map(([t,n]) => `<option value="${t}">${L(t)} (${n})</option>`).join("");
+function render(){
+  const q = fq.value.toLowerCase().split(/\s+/).filter(Boolean), t = ftag.value;
+  const hits = D.reviews.filter(r => (!t || r[2] === t) && q.every(w => r[3].toLowerCase().includes(w)));
+  document.getElementById("count").textContent = `${hits.length.toLocaleString("en-IN")} matching complaints${hits.length>100?", newest 100 shown":""}`;
+  const list = document.getElementById("list"); list.innerHTML = "";
+  hits.slice(0,100).forEach(r => {
+    const div = document.createElement("div"); div.className = "rev";
+    const meta = document.createElement("div"); meta.className = "meta"; meta.textContent = `${fmt(r[0])} · ${r[1]}★ · ${L(r[2])}`;
+    const body = document.createElement("div"); body.textContent = r[3];
+    div.append(meta, body); list.appendChild(div);
+  });
+}
+ftag.onchange = render; fq.oninput = render; render();
+</script>
+</body>
+</html>
