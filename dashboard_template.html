@@ -161,6 +161,21 @@ input{flex:1;min-width:220px}
 .proof{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}@media(max-width:900px){.proof{grid-template-columns:1fr}}
 .big{font-size:40px;font-weight:800;letter-spacing:-1px;color:#15803d}[data-theme="dark"] .big{color:#4ade80}
 .ex{font-size:13px;padding:8px 10px;border-left:3px solid #15803d;background:var(--surface-2);border-radius:0 8px 8px 0;margin:6px 0;color:var(--ink-2)}
+
+/* versus + praise */
+:root{--a-Myntra:#ff3f6c;--a-Ajio:#2f4fb5;--a-Flipkart:#f2a600;--a-Meesho:#9b3fd0}
+[data-theme="dark"]{--a-Myntra:#ff6b8f;--a-Ajio:#7d97f0;--a-Flipkart:#e6a819;--a-Meesho:#c084fc}
+.apps{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.apps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.app{border-top:4px solid var(--k)}.app .nm{display:flex;align-items:center;gap:8px;font-weight:700}
+.app .st{display:flex;gap:18px;margin-top:10px}.app .st div{font-size:12px;color:var(--ink-2)}.app .st b{display:block;font-size:22px;color:var(--ink);letter-spacing:-.4px}
+.app.me{box-shadow:0 0 0 2px var(--a-Myntra),var(--shadow)}
+.vgrid{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 14px;align-items:center;margin-top:10px}
+.vgrid .lbl{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;padding:8px 0;border-top:1px solid var(--line)}
+.vgrid .vals{padding:8px 0;border-top:1px solid var(--line)}
+.vb{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;align-items:center;gap:8px;font-size:12px;margin:2px 0;color:var(--ink-2)}
+.vb .t{height:9px;background:var(--surface-2);border-radius:4px;overflow:hidden}.vb .f{height:100%;border-radius:4px;background:var(--k);width:0;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.vb.me{color:var(--ink);font-weight:700}.vb .v{text-align:right;font-variant-numeric:tabular-nums}
+.vs2{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}@media(max-width:900px){.vs2{grid-template-columns:1fr}}
 .err{color:var(--warn);font-size:13px;background:var(--surface);padding:10px;border-radius:10px;margin:10px 0}
 
 /* slide-in on scroll */
@@ -182,7 +197,7 @@ try { const t = localStorage.getItem("cx-theme"); if (t) document.documentElemen
   <div class="logo"><i></i>CX Radar</div>
   <div class="links" id="links">
     <a href="#overview">Overview</a><a href="#live">Live</a><a href="#trends">Trends</a><a href="#spikes">Spike alerts</a>
-    <a href="#causes">Root causes</a><a href="#reviews">Reviews</a><a href="#real">Is it real?</a><a href="#yourdata">Use your data</a><a href="returns-radar.html">Returns Radar</a><a href="../wrong_item/checker.html">Packing check</a>
+    <a href="#causes">Root causes</a><a href="#versus">vs others</a><a href="#praise">Praise</a><a href="#reviews">Reviews</a><a href="#real">Is it real?</a><a href="#yourdata">Use your data</a><a href="returns-radar.html">Returns Radar</a><a href="../wrong_item/checker.html">Packing check</a><a href="dispute-desk.html">Dispute desk</a>
   </div>
   <button class="toggle" id="theme">Dark mode</button>
 </div></nav>
@@ -246,6 +261,22 @@ try { const t = localStorage.getItem("cx-theme"); if (t) document.documentElemen
   <p class="note reveal" style="margin-top:-6px">Keyword matches inside each group, so one complaint can count in more than one line.</p>
   <div class="grid three" id="breaks"></div>
 
+
+  <div class="sec-h reveal" id="versus"><h2>Myntra vs Ajio, Flipkart and Meesho</h2><span id="vsperiod"></span></div>
+  <p class="note reveal" id="vslead" style="margin-top:-6px"></p>
+  <div class="grid apps" id="apptiles"></div>
+  <div class="grid vs2" style="margin-top:16px">
+    <div class="card reveal">
+      <h3>What each app’s complaints are about</h3>
+      <p class="note">Share of 1–3 star reviews per problem, same tagging rules for every app. Myntra in bold.</p>
+      <div class="vgrid" id="vscomp"></div>
+    </div>
+    <div class="card reveal" id="praise">
+      <h3>What happy customers praise</h3>
+      <p class="note">Share of 4–5 star reviews per reason. Many happy reviews just say “good app”, which is the “general” group. On a check of 30, the reason was right in about 27.</p>
+      <div class="vgrid" id="vspraise"></div>
+    </div>
+  </div>
   <div class="sec-h reveal" id="reviews"><h2>Read the complaints</h2><span>The real reviews behind every number</span></div>
   <div class="card reveal">
     <div class="controls"><select id="ftag" aria-label="Filter by problem"></select><input id="fq" placeholder="Search words, e.g. refund upi"></div>
@@ -653,6 +684,59 @@ document.querySelectorAll(".cmd button").forEach(b => b.onclick = async () => {
   if ((v.examples || []).length) ex.prepend(el("p", "note", "A few of the matched reviews, as they appear on Google Play today:"));
 })();
 
+
+/* Myntra vs others + praise */
+(function () {
+  const V = D.compare; const sec = document.getElementById("versus");
+  if (!V) { sec.style.display = "none"; return; }
+  const APPS = Object.keys(V.apps), AC = a => `var(--a-${a})`;
+  document.getElementById("vsperiod").textContent = `Google Play reviews, ${fmt(V.period[0])} to ${fmt(V.period[1])} 2026`;
+  const tiles = document.getElementById("apptiles");
+  APPS.forEach(a => {
+    const x = V.apps[a], c = el("div", "card app reveal" + (a === "Myntra" ? " me" : "")); c.style.setProperty("--k", AC(a));
+    const nm = el("div", "nm"), d = el("span", "dot"); d.style.background = AC(a); nm.append(d, el("span", null, a));
+    const st = el("div", "st"), s1 = el("div"), s2 = el("div"), s3 = el("div");
+    s1.append(el("b", null, x.avg_stars.toFixed(2) + "★"), "average"); s2.append(el("b", null, x.low_star_share + "%"), "are 1–3 stars"); s3.append(el("b", null, x.reviews.toLocaleString("en-IN")), "reviews");
+    st.append(s1, s2, s3); c.append(nm, st);
+    if (!x.full_period) c.appendChild(el("p", "note", `Only reviews from ${fmt(x.oldest)} on could be fetched.`));
+    tiles.appendChild(c);
+  });
+  function grid(id, keys, getmix, label, color) {
+    const g = document.getElementById(id);
+    const max = Math.max(...keys.flatMap(k => APPS.map(a => getmix(a)[k] || 0)), 1);
+    keys.forEach(k => {
+      const l = el("div", "lbl"); if (color) { const d = el("span", "dot"); d.style.background = color(k); l.appendChild(d); } l.appendChild(el("span", null, label(k)));
+      const vals = el("div", "vals");
+      APPS.forEach(a => {
+        const v = getmix(a)[k] || 0, r = el("div", "vb" + (a === "Myntra" ? " me" : "")), t = el("div", "t"), f = el("div", "f");
+        r.style.setProperty("--k", AC(a)); f.dataset.w = `${100 * v / max}%`; t.appendChild(f);
+        r.append(el("span", null, a), t, el("span", "v", v.toFixed(1) + "%")); r.title = `${a}: ${v}% ${label(k)}`; vals.appendChild(r);
+      });
+      g.append(l, vals);
+    });
+  }
+  const my = V.apps.Myntra.complaint_mix;
+  const ckeys = Object.keys(my).filter(k => k !== "other").sort((a, b) => my[b] - my[a]).slice(0, 7);
+  grid("vscomp", ckeys, a => V.apps[a].complaint_mix, L, C);
+  const PL = {fast_delivery: "Fast delivery", easy_returns: "Easy returns", quality: "Product quality", price_offers: "Prices & offers", variety: "Variety & style", app_experience: "Easy app", support: "Helpful support", general: "General (“good app”)"};
+  const mp = V.apps.Myntra.praise_mix, pkeys = Object.keys(mp).sort((a, b) => mp[b] - mp[a]);
+  grid("vspraise", pkeys, a => V.apps[a].praise_mix, k => PL[k] || k, null);
+  const others = APPS.filter(a => a !== "Myntra");
+  const del = a => V.apps[a].complaint_mix.delivery;
+  const more = others.filter(a => del(a) > my.delivery).map(a => `${a} (${del(a).toFixed(0)}%)`);
+  const less = others.filter(a => del(a) <= my.delivery).map(a => `${a} (${del(a).toFixed(0)}%)`);
+  const byLow = APPS.slice().sort((a, b) => V.apps[a].low_star_share - V.apps[b].low_star_share);
+  const topPraise = pkeys.filter(k => k !== "general")[0];
+  const best = byLow[0] === "Myntra";
+  document.getElementById("vslead").textContent =
+    (best ? `Myntra has the fewest unhappy reviews of the four: ${V.apps.Myntra.low_star_share}% are 1–3 stars, against ${V.apps[byLow[1]].low_star_share}% or more elsewhere. `
+          : `${V.apps.Myntra.low_star_share}% of Myntra’s reviews are 1–3 stars (${byLow.map(a => `${a} ${V.apps[a].low_star_share}%`).join(", ")}). `) +
+    `Delivery is ${my.delivery.toFixed(0)}% of Myntra’s complaints: ` +
+    (less.length ? `more than ${less.join(" and ")}` : "") + (less.length && more.length ? ", " : "") + (more.length ? `less than ${more.join(" and ")}` : "") + ". " +
+    `Happy Myntra customers most often name ${(PL[topPraise] || topPraise).toLowerCase()} (${mp[topPraise].toFixed(0)}% of 4–5 star reviews). ` +
+    `Flipkart also sells electronics and groceries, so its mix is not purely fashion.`;
+})();
+
 /* draw + animations */
 function drawAll() { drawTrend(); drawVolume(); }
 drawStats();
@@ -672,7 +756,7 @@ const links = [...document.querySelectorAll("#links a")];
 const spy = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
 }), {rootMargin: "-40% 0px -55% 0px"}) : null;
-["overview", "live", "trends", "spikes", "causes", "reviews", "real", "yourdata"].forEach(id => { const s = document.getElementById(id); if (s && spy) spy.observe(s); });
+["overview", "live", "trends", "spikes", "causes", "versus", "praise", "reviews", "real", "yourdata"].forEach(id => { const s = document.getElementById(id); if (s && spy) spy.observe(s); });
 </script>
 </body>
 </html>

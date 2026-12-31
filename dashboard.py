@@ -19,6 +19,8 @@ def build(rows, flags, summaries, public=False, out=None):
         "updated": datetime.now(IST).strftime("%d %b %Y, %H:%M IST"),
         "updatedIso": datetime.now(IST).isoformat(timespec="seconds"),
         "live": live_scores(rows),
+        "compare": (__import__("json").load(open(os.path.join(HERE, "data_public", "compare.json"), encoding="utf-8"))
+                    if os.path.exists(os.path.join(HERE, "data_public", "compare.json")) else None),
         "verify": (__import__("json").load(open(os.path.join(HERE, "data_public", "verify.json"), encoding="utf-8"))
                    if os.path.exists(os.path.join(HERE, "data_public", "verify.json")) else None),
         "daily": daily(rows),
@@ -41,7 +43,7 @@ def build(rows, flags, summaries, public=False, out=None):
     if public:
         html = html.replace("../wrong_item/checker.html", "packing-check.html")
     else:
-        html = html.replace('href="returns-radar.html"', 'href="../docs/returns-radar.html"')
+        html = html.replace('href="returns-radar.html"', 'href="../docs/returns-radar.html"').replace('href="dispute-desk.html"', 'href="../docs/dispute-desk.html"')
     out = out or os.path.join(HERE, "outputs", "dashboard.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:

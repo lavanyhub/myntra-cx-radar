@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dispute Desk · CX Radar</title>
+<style>
+:root{color-scheme:light;--bg:#f3f4f8;--surface:#fff;--surface-2:#f7f8fb;--ink:#191b23;--ink-2:#5f6472;--ink-3:#8b90a0;--line:#e6e8ef;
+  --brand-1:#ff3f6c;--brand-2:#7b3fe4;--shadow:0 1px 2px rgba(20,22,40,.05),0 6px 20px rgba(20,22,40,.06);
+  --g:#15803d;--g-bg:#e8f6ec;--a:#a15c00;--a-bg:#fff4e0;--b:#2563eb;--b-bg:#e8f0fe;--t:#0f766e;--t-bg:#e3f6f3}
+[data-theme="dark"]{color-scheme:dark;--bg:#101218;--surface:#191b23;--surface-2:#1f222c;--ink:#eef0f6;--ink-2:#a3a8b8;--ink-3:#767c8e;--line:#2b2f3b;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);--g:#4ade80;--g-bg:#12301d;--a:#fbbf24;--a-bg:#3a2a0d;--b:#93b4ff;--b-bg:#18233f;--t:#5eead4;--t-bg:#0f2e2b}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .3s,color .3s}
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1200px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}.logo i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--brand-1),var(--brand-2));display:inline-block}
+.links{display:flex;gap:4px;overflow-x:auto;flex:1}.links a{text-decoration:none;color:var(--ink-2);font-size:14px;padding:7px 12px;border-radius:99px;white-space:nowrap}
+.links a:hover{background:var(--surface-2);color:var(--ink)}.links a.cur{background:color-mix(in srgb,var(--brand-1) 12%,transparent);color:var(--brand-1);font-weight:600}
+.toggle{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.hero{background:linear-gradient(120deg,#ff3f6c 0%,#c23fd0 45%,#5b3fe4 100%);color:#fff;padding:36px 20px 92px}
+.hero-in{max-width:1200px;margin:0 auto}.hero h1{margin:0;font-size:32px;letter-spacing:-.6px}.hero p{margin:8px 0 0;opacity:.92;max-width:820px}
+.tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:3px 11px;font-size:12px;margin-bottom:12px}
+.wrap{max-width:1200px;margin:-66px auto 0;padding:0 20px 60px;position:relative}
+.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,1fr)}@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.two{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);margin-top:16px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.card h3{margin:0;font-size:16px}.note{color:var(--ink-2);font-size:13px;margin:4px 0 14px}
+.kpi{position:relative;overflow:hidden}.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--k)}
+.kpi .lab{color:var(--ink-2);font-size:13px}.kpi b{display:block;font-size:30px;letter-spacing:-.8px;margin:4px 0 2px}.kpi small{color:var(--ink-3);font-size:12px}
+.step{display:flex;align-items:center;gap:10px;margin-bottom:4px}.step span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--brand-1),var(--brand-2));flex:none}
+.step h2{margin:0;font-size:17px}
+.q{margin:14px 0 0}.q label{display:block;font-size:12.5px;color:var(--ink-2);font-weight:600;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer;transition:all .15s}
+.seg button.on{border-color:var(--brand-2);background:color-mix(in srgb,var(--brand-2) 12%,transparent);font-weight:700}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:160px}
+input,textarea{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);width:100%}
+input:focus,textarea:focus{outline:none;border-color:var(--brand-2);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand-2) 18%,transparent)}
+.examples{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.examples button{border:1px dashed var(--line);background:none;color:var(--ink-2);border-radius:99px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+.examples button:hover{color:var(--ink);border-color:var(--ink-3)}
+.decision{border-radius:14px;padding:18px;background:var(--dbg);color:var(--dc);animation:pop .3s cubic-bezier(.2,.8,.3,1.2)}
+@keyframes pop{from{transform:scale(.97);opacity:.4}to{transform:none;opacity:1}}
+.decision small{font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;opacity:.85}.decision b{display:block;font-size:24px;letter-spacing:-.4px;margin:2px 0 8px}
+.decision p{margin:0;color:var(--ink);font-size:14px}.decision .next{margin-top:10px;font-size:13px;color:var(--ink-2)}
+.msg{margin-top:14px;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:13.5px}
+.msg .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;color:var(--ink-3);font-size:12px;font-weight:600}
+.btn,.ghost{font:inherit;border-radius:10px;cursor:pointer;padding:10px 14px;font-weight:600}
+.btn{border:none;color:#fff;background:linear-gradient(135deg,var(--brand-1),var(--brand-2))}.ghost{border:1px solid var(--line);background:var(--surface-2);color:var(--ink)}
+.ghost.sm{padding:5px 10px;font-size:12px}.actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.trail{margin-top:14px;font-size:12.5px;color:var(--ink-2)}.trail li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--ink-3);font-size:11px;text-transform:uppercase;letter-spacing:.4px;font-weight:600}tr:hover td{background:var(--surface-2)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;background:var(--dbg);color:var(--dc);white-space:nowrap}
+.why-real{margin-top:16px}.bars .r{display:grid;grid-template-columns:1fr 46px;gap:8px;margin:8px 0;font-size:13px}.bars .t{grid-column:1/-1;height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden;margin-top:-4px}
+.bars .f{height:100%;background:var(--brand-2);border-radius:4px}
+.empty{color:var(--ink-3);font-size:13px;padding:8px 0}.foot{color:var(--ink-3);font-size:12px;margin-top:24px;text-align:center}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.decision{animation:none}}
+</style>
+<script>try { const t = localStorage.getItem("cx-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+<nav class="nav"><div class="nav-in">
+  <div class="logo"><i></i>CX Radar</div>
+  <div class="links"><a href="index.html">Complaints dashboard</a><a href="returns-radar.html">Returns Radar</a><a href="packing-check.html">Packing check</a><a class="cur" href="#case">Dispute desk</a><a href="#log">Decision log</a></div>
+  <button class="toggle" id="theme">Dark mode</button>
+</div></nav>
+
+<header class="hero"><div class="hero-in">
+  <span class="tag">Prototype · rules designed from 256 real rejected-return complaints</span>
+  <h1>Dispute desk: decide from evidence, not from a missing tag</h1>
+  <p>Enter what evidence exists for a disputed return. The desk suggests a decision with its reason and a message for the customer. A person approves or overrides it, and every decision is logged. It never rejects a customer on its own.</p>
+</div></header>
+
+<main class="wrap">
+  <section class="grid kpis" id="kpis"></section>
+
+  <div class="grid two">
+    <div class="card reveal" id="case">
+      <div class="step"><span>1</span><h2>Describe the dispute</h2></div>
+      <p class="note" style="margin-bottom:0">Or load an example:</p>
+      <div class="examples" id="examples"></div>
+      <div class="q"><label>What does the customer say?</label><div class="seg" data-k="claim"></div></div>
+      <div class="q"><label>Warehouse barcode scan at packing</label><div class="seg" data-k="dispatch_scan"></div></div>
+      <div class="q"><label>Packing photo</label><div class="seg" data-k="packing_photo"></div></div>
+      <div class="q"><label>Customer’s proof</label><div class="seg" data-k="customer_proof"></div></div>
+      <div class="q" id="q_delivery"><label>Proof of delivery</label><div class="seg" data-k="delivery_proof"></div></div>
+      <div class="q" id="q_tag"><label>Was the tag attached when it left the warehouse?</label><div class="seg" data-k="tag_at_dispatch"></div></div>
+      <div class="row q">
+        <div><label for="val">Order value (₹)</label><input id="val" type="number" min="0" value="1200"></div>
+        <div><label for="past">Customer’s disputes in the last 90 days</label><input id="past" type="number" min="0" value="0"></div>
+        <div><label for="oid">Order ID (optional)</label><input id="oid" placeholder="e.g. ORD123456"></div>
+      </div>
+    </div>
+
+    <div class="card reveal">
+      <div class="step"><span>2</span><h2>Suggested decision</h2></div>
+      <p class="note">Updates as you change the evidence.</p>
+      <div class="decision" id="dec"><small id="dtype"></small><b id="dtitle"></b><p id="dwhy"></p><div class="next" id="dnext"></div></div>
+      <div class="msg"><div class="h"><span>Message to the customer</span><button class="ghost sm" id="copy">Copy</button></div><div id="dmsg"></div></div>
+      <ol class="trail" id="trail"></ol>
+      <div class="actions"><button class="btn" id="approve">Approve and log</button><button class="ghost" id="override">Override…</button></div>
+      <div id="ovbox" hidden style="margin-top:10px"><textarea id="ovnote" rows="2" placeholder="Why are you changing the decision? (required)"></textarea>
+        <div class="actions" style="margin-top:8px"><button class="btn" id="ovsave">Log with my decision</button></div></div>
+      <div class="why-real">
+        <h3 style="font-size:14px">Why these rules</h3>
+        <p class="note" style="margin-bottom:4px">What customers said in 256 real rejected-return complaints (Sept–Dec 2026):</p>
+        <div class="bars">
+          <div class="r"><span>Return refused for a missing price, brand or seal tag</span><span>38%</span><div class="t"><div class="f" style="width:38%"></div></div></div>
+          <div class="r"><span>“Quality check failed”</span><span>12%</span><div class="t"><div class="f" style="width:12%"></div></div></div>
+          <div class="r"><span>Told the package was untampered</span><span>6%</span><div class="t"><div class="f" style="width:6%"></div></div></div>
+        </div>
+        <p class="note" style="margin:6px 0 0">Many said the item arrived without a tag, then the return was refused for having no tag. So a missing tag only counts against the customer if the warehouse can show the tag was there when it left.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card reveal" style="margin-top:16px" id="log">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div><div class="step"><span>3</span><h2>Decision log</h2></div><p class="note" style="margin:4px 0 0">Every decision with who changed it and why. Stored only in this browser.</p></div>
+      <div class="actions" style="margin:0"><button class="ghost sm" id="csv">Download CSV</button><button class="ghost sm" id="clear">Clear log</button></div>
+    </div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Time</th><th>Order</th><th>Claim</th><th>Suggested</th><th>Final</th><th>Note</th></tr></thead><tbody id="logbody"></tbody></table></div>
+    <div class="empty" id="logempty">No decisions yet.</div>
+  </div>
+  <p class="foot">Prototype for the Myntra CX Radar project. The rules are a proposal, not Myntra’s policy, and the examples are made up. Not affiliated with Myntra.</p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const tb = $("theme"), lab = () => tb.textContent = document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode";
+tb.onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; lab(); try { localStorage.setItem("cx-theme", t); } catch {} }; lab();
+
+const OPTS = {
+  claim: [["wrong_item", "Wrong item"], ["damaged", "Damaged"], ["missing_item", "Item missing"], ["not_delivered", "Never delivered"], ["return_rejected_tag", "Return refused: tag missing"]],
+  dispatch_scan: [["match", "Matched the order"], ["mismatch", "Did NOT match"], ["none", "No scan"]],
+  packing_photo: [["shows_correct", "Shows the right item"], ["shows_problem", "Shows the problem"], ["none", "No photo"]],
+  customer_proof: [["video", "Unboxing video"], ["photo", "Photo"], ["none", "Nothing"]],
+  delivery_proof: [["otp", "Customer OTP"], ["photo", "Doorstep photo"], ["none", "Nothing"]],
+  tag_at_dispatch: [["yes", "Yes, recorded"], ["no", "No"], ["unknown", "Not recorded"]],
+};
+const c = {claim: "wrong_item", dispatch_scan: "match", packing_photo: "shows_correct", customer_proof: "video", delivery_proof: "none", tag_at_dispatch: "unknown"};
+const LBL = k => Object.fromEntries(OPTS[k])[c[k]];
+
+/* same rules as disputes/desk.py */
+function decide(c) {
+  const val = +$("val").value || 0, past = +$("past").value || 0, trail = [];
+  if (past >= 3) return ["HUMAN REVIEW", "Customer has 3 or more disputes in 90 days, so there is no automatic outcome.", "Senior agent checks the order history before deciding.", ["3+ disputes in 90 days → human review"]];
+  trail.push(`Fewer than 3 recent disputes (${past})`);
+  if (c.claim === "return_rejected_tag") {
+    if (c.tag_at_dispatch !== "yes") return ["OVERTURN REJECTION", "There’s no record that the tag was attached when the item left the warehouse, so the customer can’t be blamed for a missing tag.", "Book the return pickup again and flag the seller.", trail.concat(["Tag at dispatch not recorded → the rejection can’t stand"])];
+    return ["HUMAN REVIEW", "The packing record says the tag was attached; the customer says it wasn’t.", "Compare the packing photo with the customer’s photo.", trail.concat(["Tag recorded at dispatch → evidence conflicts"])];
+  }
+  if (c.claim === "not_delivered") {
+    if (c.delivery_proof === "otp") return ["HUMAN REVIEW", "Delivery was confirmed with the customer’s own OTP.", "Call the customer and the courier.", trail.concat(["OTP delivery → needs a person"])];
+    if (c.delivery_proof === "photo") return ["ASK CUSTOMER", "The courier has a doorstep photo only.", "Send the photo to the customer and ask them to confirm.", trail.concat(["Doorstep photo only → ask the customer"])];
+    return ["APPROVE REFUND", "There is no proof of delivery at all.", "Refund now and open a courier investigation.", trail.concat(["No proof of delivery → refund"])];
+  }
+  if (c.dispatch_scan === "mismatch") return ["APPROVE REPLACEMENT OR REFUND", "The warehouse scan shows a different item was packed.", "Replace or refund, and log a warehouse error against the packing station.", trail.concat(["Scan did not match the order → our mistake"])];
+  trail.push("Scan didn’t show a mismatch");
+  if (c.packing_photo === "shows_problem") return ["APPROVE REPLACEMENT OR REFUND", "Our own packing photo shows the problem.", "Replace or refund, and log a packing error.", trail.concat(["Packing photo shows the problem → our mistake"])];
+  if (c.packing_photo === "shows_correct" && c.customer_proof === "none") return ["ASK CUSTOMER", "The packing photo shows the right item and the customer has sent no proof.", "Ask for an unboxing photo or video within 48 hours.", trail.concat(["Our photo is fine, no customer proof → ask for proof"])];
+  if (c.packing_photo === "shows_correct") {
+    if (val <= 1000 && past === 0) return ["APPROVE AS GOODWILL", "The evidence conflicts, but the order is small and the customer has no past disputes.", "Approve, and send both photos to the courier team to check for tampering in transit.", trail.concat(["Evidence conflicts", `Order ₹${val} ≤ ₹1,000 and no past disputes → goodwill`])];
+    return ["HUMAN REVIEW", "Our packing photo and the customer’s proof disagree.", "Check courier handovers and parcel weight.", trail.concat(["Evidence conflicts", `Order ₹${val} or past disputes too high for goodwill`])];
+  }
+  if (c.customer_proof !== "none") return ["APPROVE REPLACEMENT OR REFUND", "We have no packing record and the customer has proof.", "Approve. This warehouse needs packing photos.", trail.concat(["No packing photo, customer has proof → approve"])];
+  return ["ASK CUSTOMER", "There’s no evidence on either side.", "Ask for an unboxing photo or video within 48 hours.", trail.concat(["No evidence on either side → ask"])];
+}
+const STYLE = {"APPROVE REPLACEMENT OR REFUND": ["g", "Approve"], "APPROVE REFUND": ["g", "Approve"], "OVERTURN REJECTION": ["g", "Overturn"],
+  "APPROVE AS GOODWILL": ["t", "Goodwill"], "ASK CUSTOMER": ["a", "Need more proof"], "HUMAN REVIEW": ["b", "Escalate"]};
+const MSG = {
+  "APPROVE REPLACEMENT OR REFUND": "We’re sorry, this was our mistake. We’ve approved your replacement or refund, and you don’t need to do anything else.",
+  "APPROVE AS GOODWILL": "We’re sorry for the trouble. We’ve approved your replacement or refund and are checking what went wrong in delivery.",
+  "APPROVE REFUND": "We couldn’t confirm your delivery, so we’ve refunded you. It should reach your account within 2–5 working days.",
+  "OVERTURN REJECTION": "We reviewed your return and should not have rejected it. A new pickup is booked and your refund will follow.",
+  "ASK CUSTOMER": "To sort this out quickly, please reply with a photo or video of the item and its packaging within 48 hours.",
+  "HUMAN REVIEW": "A senior team member is reviewing your case and will reply within 24 hours."};
+
+let current = null;
+function render() {
+  document.querySelectorAll(".seg").forEach(s => s.querySelectorAll("button").forEach(b => b.classList.toggle("on", c[s.dataset.k] === b.dataset.v)));
+  const nd = c.claim === "not_delivered", tg = c.claim === "return_rejected_tag";
+  $("q_delivery").style.display = nd ? "" : "none"; $("q_tag").style.display = tg ? "" : "none";
+  document.querySelectorAll('[data-k="dispatch_scan"],[data-k="packing_photo"]').forEach(s => s.parentElement.style.display = nd || tg ? "none" : "");
+  const [d, why, next, trail] = decide(c), [k, short] = STYLE[d];
+  current = {d, why};
+  const box = $("dec"); box.style.setProperty("--dbg", `var(--${k}-bg)`); box.style.setProperty("--dc", `var(--${k})`);
+  box.style.animation = "none"; void box.offsetWidth; box.style.animation = "";
+  $("dtype").textContent = short; $("dtitle").textContent = d.charAt(0) + d.slice(1).toLowerCase(); $("dwhy").textContent = why; $("dnext").textContent = "Next step: " + next;
+  $("dmsg").textContent = MSG[d];
+  $("trail").replaceChildren(...trail.map(t => el("li", null, t)));
+}
+Object.entries(OPTS).forEach(([k, opts]) => {
+  const s = document.querySelector(`.seg[data-k="${k}"]`);
+  opts.forEach(([v, l]) => { const b = el("button", null, l); b.dataset.v = v; b.onclick = () => { c[k] = v; render(); }; s.appendChild(b); });
+});
+["val", "past"].forEach(id => $(id).oninput = render);
+
+const EX = [
+  ["Wrong kurta, scan mismatch", {claim: "wrong_item", dispatch_scan: "mismatch", packing_photo: "none", customer_proof: "video"}, 1650, 0],
+  ["Wrong item, photos disagree", {claim: "wrong_item", dispatch_scan: "match", packing_photo: "shows_correct", customer_proof: "video"}, 1650, 0],
+  ["Same, ₹474 order", {claim: "wrong_item", dispatch_scan: "match", packing_photo: "shows_correct", customer_proof: "video"}, 474, 0],
+  ["Refused: no tag", {claim: "return_rejected_tag", tag_at_dispatch: "unknown", customer_proof: "photo"}, 900, 0],
+  ["Marked delivered, never came", {claim: "not_delivered", delivery_proof: "none", customer_proof: "none"}, 2200, 0],
+  ["Repeat claimer", {claim: "damaged", dispatch_scan: "match", packing_photo: "shows_correct", customer_proof: "photo"}, 800, 4],
+];
+EX.forEach(([name, v, val, past]) => { const b = el("button", null, name); b.onclick = () => { Object.assign(c, v); $("val").value = val; $("past").value = past; render(); }; $("examples").appendChild(b); });
+
+/* log */
+let log = store.get("dispute-log", []);
+function addLog(final, note) {
+  log.push({time: new Date().toLocaleString("en-IN"), order: $("oid").value.trim() || "–", claim: LBL("claim"), suggested: current.d, final, note});
+  if (log.length > 200) log = log.slice(-200);
+  store.set("dispute-log", log); renderLog(); renderKpis();
+}
+$("approve").onclick = () => addLog(current.d, "");
+$("override").onclick = () => { $("ovbox").hidden = !$("ovbox").hidden; $("ovnote").focus(); };
+$("ovsave").onclick = () => { const n = $("ovnote").value.trim(); if (!n) { $("ovnote").style.borderColor = "var(--brand-1)"; return; } addLog("OVERRIDDEN", n); $("ovnote").value = ""; $("ovbox").hidden = true; };
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText($("dmsg").textContent); $("copy").textContent = "Copied"; } catch { $("copy").textContent = "Select and copy"; } setTimeout(() => $("copy").textContent = "Copy", 1500); };
+function renderLog() {
+  const body = $("logbody"); body.replaceChildren();
+  log.slice().reverse().forEach(e => {
+    const tr = el("tr"), k = STYLE[e.suggested] ? STYLE[e.suggested][0] : "b";
+    const sp = el("td"), p = el("span", "pill", e.suggested.toLowerCase()); p.style.setProperty("--dbg", `var(--${k}-bg)`); p.style.setProperty("--dc", `var(--${k})`); sp.appendChild(p);
+    tr.append(el("td", null, e.time), el("td", null, e.order), el("td", null, e.claim), sp, el("td", null, e.final === "OVERRIDDEN" ? "Changed by agent" : "Approved"), el("td", null, e.note || "–"));
+    body.appendChild(tr);
+  });
+  $("logempty").style.display = log.length ? "none" : "";
+}
+function renderKpis() {
+  const ov = log.filter(e => e.final === "OVERRIDDEN").length, ap = log.filter(e => e.final !== "OVERRIDDEN" && /APPROVE|OVERTURN/.test(e.suggested)).length;
+  const tiles = [["Decisions logged", log.length, "approved or changed by a person", "var(--brand-2)"], ["Customer got it fixed", ap, "approved, goodwill or overturned", "var(--g)"],
+    ["Asked for more proof", log.filter(e => e.suggested === "ASK CUSTOMER").length, "not rejected, just asked", "var(--a)"],
+    ["Overridden by agents", ov, log.length ? `${Math.round(100 * ov / log.length)}%: a sign the rules need a change` : "how often people disagree", "var(--b)"]];
+  $("kpis").replaceChildren(...tiles.map(([l, v, s, k]) => { const d = el("div", "card kpi"); d.style.setProperty("--k", k); d.append(el("div", "lab", l), el("b", null, String(v)), el("small", null, s)); return d; }));
+}
+$("csv").onclick = () => {
+  const rows = [["time", "order", "claim", "suggested", "final", "note"], ...log.map(e => [e.time, e.order, e.claim, e.suggested, e.final, e.note])];
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n")], {type: "text/csv"})); a.download = "dispute_log.csv"; a.click();
+};
+$("clear").onclick = () => { if (log.length && confirm("Clear the whole decision log?")) { log = []; store.set("dispute-log", log); renderLog(); renderKpis(); } };
+
+render(); renderLog(); renderKpis();
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .1}) : null;
+document.querySelectorAll(".reveal").forEach(x => io ? io.observe(x) : x.classList.add("in"));
+</script>
+</body>
+</html>
