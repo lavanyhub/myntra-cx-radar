@@ -19,6 +19,8 @@ def build(rows, flags, summaries, public=False, out=None):
         "updated": datetime.now(IST).strftime("%d %b %Y, %H:%M IST"),
         "updatedIso": datetime.now(IST).isoformat(timespec="seconds"),
         "live": live_scores(rows),
+        "verify": (__import__("json").load(open(os.path.join(HERE, "data_public", "verify.json"), encoding="utf-8"))
+                   if os.path.exists(os.path.join(HERE, "data_public", "verify.json")) else None),
         "daily": daily(rows),
         "first": min(r["date"] for r in rows), "last": max(r["date"] for r in rows),
         "n": len(rows), "labels": LABELS,

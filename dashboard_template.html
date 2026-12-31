@@ -155,6 +155,12 @@ input{flex:1;min-width:220px}
 .colchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.colchips span{font:12px ui-monospace,Consolas,monospace;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:2px 7px}
 .colchips span.req{border-color:var(--brand-1)}
 .safe{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--brand-2) 8%,transparent);font-size:13px}
+
+.vbadge{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:rgba(255,255,255,.95);color:#15803d;border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.vbadge:hover{transform:translateY(-1px)}
+.proof{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}@media(max-width:900px){.proof{grid-template-columns:1fr}}
+.big{font-size:40px;font-weight:800;letter-spacing:-1px;color:#15803d}[data-theme="dark"] .big{color:#4ade80}
+.ex{font-size:13px;padding:8px 10px;border-left:3px solid #15803d;background:var(--surface-2);border-radius:0 8px 8px 0;margin:6px 0;color:var(--ink-2)}
 .err{color:var(--warn);font-size:13px;background:var(--surface);padding:10px;border-radius:10px;margin:10px 0}
 
 /* slide-in on scroll */
@@ -176,7 +182,7 @@ try { const t = localStorage.getItem("cx-theme"); if (t) document.documentElemen
   <div class="logo"><i></i>CX Radar</div>
   <div class="links" id="links">
     <a href="#overview">Overview</a><a href="#live">Live</a><a href="#trends">Trends</a><a href="#spikes">Spike alerts</a>
-    <a href="#causes">Root causes</a><a href="#reviews">Reviews</a><a href="#yourdata">Use your data</a><a href="returns-radar.html">Returns Radar</a><a href="../wrong_item/checker.html">Packing check</a>
+    <a href="#causes">Root causes</a><a href="#reviews">Reviews</a><a href="#real">Is it real?</a><a href="#yourdata">Use your data</a><a href="returns-radar.html">Returns Radar</a><a href="../wrong_item/checker.html">Packing check</a>
   </div>
   <button class="toggle" id="theme">Dark mode</button>
 </div></nav>
@@ -185,6 +191,7 @@ try { const t = localStorage.getItem("cx-theme"); if (t) document.documentElemen
   <span class="tag">Myntra customer experience · real Google Play reviews</span>
   <h1>What makes Myntra customers angry</h1>
   <p id="range"></p>
+  <a href="#real" id="verifybadge" class="vbadge" hidden></a>
 </div></header>
 
 <main class="wrap">
@@ -249,6 +256,27 @@ try { const t = localStorage.getItem("cx-theme"); if (t) document.documentElemen
   </div>
 
 
+
+  <div class="sec-h reveal" id="real"><h2>Is this data real?</h2><span>Anyone can check it against Google Play</span></div>
+  <div class="grid proof">
+    <div class="card reveal">
+      <h3>Tonight’s check against Google Play</h3>
+      <p class="note" id="vnote">No check has run yet.</p>
+      <div class="big" id="vrate"></div>
+      <div id="vex"></div>
+    </div>
+    <div class="card reveal">
+      <h3>How the check works</h3>
+      <ol class="steps">
+        <li><b>Each complaint gets a fingerprint</b><p>A short code made from its date and opening words. It can’t be turned back into the text, so the reviews stay private.</p></li>
+        <li><b>Fetch Myntra’s newest reviews from Google Play</b><p>Straight from the Play Store, at the time of the check.</p></li>
+        <li><b>Make their fingerprints and compare</b><p>Real reviews match. Invented ones never could. Edited or deleted reviews may not match.</p></li>
+      </ol>
+      <p class="note" style="margin:0 0 4px">Run it yourself:</p>
+      <div class="cmd"><code>pip install google-play-scraper && python verify_reviews.py</code><button>Copy</button></div>
+      <p class="note" style="margin:10px 0 0">The nightly cloud runs that collect the reviews are public too, with timestamps: <a href="https://github.com/lavanyhub/myntra-cx-radar/actions">GitHub Actions log</a>.</p>
+    </div>
+  </div>
   <div class="sec-h reveal" id="yourdata"><h2>Use your own data</h2><span>Runs on one computer. Nothing is uploaded.</span></div>
   <div class="grid howto">
     <div class="card reveal">
@@ -612,6 +640,19 @@ document.querySelectorAll(".cmd button").forEach(b => b.onclick = async () => {
   setTimeout(() => b.textContent = "Copy", 1600);
 });
 
+
+/* authenticity check */
+(function () {
+  const v = D.verify; if (!v || !v.checkable) return;
+  const b = document.getElementById("verifybadge"); b.hidden = false;
+  b.textContent = `✓ ${v.match_rate}% of ${v.checkable} complaints re-checked against Google Play · ${v.checked_at}`;
+  document.getElementById("vnote").textContent = `On ${v.checked_at}, ${v.fetched_from_google_play.toLocaleString("en-IN")} of Myntra’s newest reviews were fetched from Google Play. ${v.checkable} were complaints from days this project had already collected, and ${v.matched} of them were found in the data.`;
+  document.getElementById("vrate").textContent = `${v.match_rate}% matched`;
+  const ex = document.getElementById("vex");
+  (v.examples || []).forEach(e => ex.appendChild(el("div", "ex", `${fmt(e.date)} · ${e.rating}★ · “${e.start}”`)));
+  if ((v.examples || []).length) ex.prepend(el("p", "note", "A few of the matched reviews, as they appear on Google Play today:"));
+})();
+
 /* draw + animations */
 function drawAll() { drawTrend(); drawVolume(); }
 drawStats();
@@ -631,7 +672,7 @@ const links = [...document.querySelectorAll("#links a")];
 const spy = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
 }), {rootMargin: "-40% 0px -55% 0px"}) : null;
-["overview", "live", "trends", "spikes", "causes", "reviews", "yourdata"].forEach(id => { const s = document.getElementById(id); if (s && spy) spy.observe(s); });
+["overview", "live", "trends", "spikes", "causes", "reviews", "real", "yourdata"].forEach(id => { const s = document.getElementById(id); if (s && spy) spy.observe(s); });
 </script>
 </body>
 </html>

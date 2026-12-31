@@ -22,6 +22,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install google-play-scraper
+      - name: Check stored data against Google Play (authenticity)
+        run: python verify_reviews.py 1000 || echo "check failed, continuing"
       - name: Collect new reviews and rebuild the public site
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
