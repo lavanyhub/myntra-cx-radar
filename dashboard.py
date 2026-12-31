@@ -1,7 +1,8 @@
 """Build outputs/dashboard.html: one self-contained page, open it in any browser."""
 import json, os
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
+IST = timezone(timedelta(hours=5, minutes=30))
 from analysis import weekly, breakdown, SUBS, live_scores, daily
 
 HERE = os.path.dirname(__file__)
@@ -15,8 +16,8 @@ def build(rows, flags, summaries, public=False, out=None):
     totals = Counter(r["tag"] for r in rows)
     top = [t for t, _ in totals.most_common() if t != "other"][:6]
     data = {
-        "updated": datetime.now().strftime("%d %b %Y, %H:%M"),
-        "updatedIso": datetime.now().isoformat(timespec="seconds"),
+        "updated": datetime.now(IST).strftime("%d %b %Y, %H:%M IST"),
+        "updatedIso": datetime.now(IST).isoformat(timespec="seconds"),
         "live": live_scores(rows),
         "daily": daily(rows),
         "first": min(r["date"] for r in rows), "last": max(r["date"] for r in rows),
