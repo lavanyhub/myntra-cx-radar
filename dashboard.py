@@ -2,7 +2,7 @@
 import json, os
 from collections import Counter
 from datetime import datetime
-from analysis import weekly, breakdown, SUBS
+from analysis import weekly, breakdown, SUBS, live_scores, daily
 
 HERE = os.path.dirname(__file__)
 LABELS = {"delivery": "Delivery", "other": "Other / vague", "return_pickup": "Return pickup",
@@ -16,6 +16,9 @@ def build(rows, flags, summaries):
     top = [t for t, _ in totals.most_common() if t != "other"][:6]
     data = {
         "updated": datetime.now().strftime("%d %b %Y, %H:%M"),
+        "updatedIso": datetime.now().isoformat(timespec="seconds"),
+        "live": live_scores(rows),
+        "daily": daily(rows),
         "first": min(r["date"] for r in rows), "last": max(r["date"] for r in rows),
         "n": len(rows), "labels": LABELS,
         "weeks": list(weeks),

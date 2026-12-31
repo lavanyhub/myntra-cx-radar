@@ -33,6 +33,8 @@ Google Play reviews -> clean (no names, masked numbers) -> tag one problem each 
 
 **Why no AI in the alerts by default.** gemma3:1b summaries were vague or wrong (it called a login spike "crashes"). Alerts instead show which sub-reason rose and real customer quotes. Turn gemma on with `CX_AI=1`.
 
+**Live check (last 3 days).** Each problem's share in the last 3 days is compared with the 28 days before using a two-proportion z-score. Alert = z ≥ 2.5 with 10+ complaints; Watch = z ≥ 1.5. This catches a rise within days instead of waiting for the week to end. The dashboard's Live section shows these scores and complaints per day, and reloads itself every 30 minutes.
+
 **Spike rule.** A week is flagged when a problem's share beats its own earlier average + 2 standard deviations, with 20+ complaints. With about 140 checks, a few flags happen by chance, so every alert is read before acting. Of 4 historical flags, 3 were real and 1 was noise.
 
 ## Run it

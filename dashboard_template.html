@@ -121,6 +121,26 @@ input{flex:1;min-width:220px}
 .stars{color:#f2a600;letter-spacing:1px}
 .more{margin-top:12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:9px 14px;font:inherit;cursor:pointer}
 .foot{color:var(--ink-3);font-size:12px;margin-top:26px;text-align:center}
+
+/* live section */
+.live{grid-template-columns:1fr 1.15fr}@media(max-width:900px){.live{grid-template-columns:1fr}}
+.fresh{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.fresh i{width:9px;height:9px;border-radius:50%;background:var(--k);box-shadow:0 0 0 0 var(--k);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--k) 60%,transparent)}70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.score{display:grid;grid-template-columns:150px 1fr 92px;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.score:last-child{border-bottom:none}
+.score .nm{display:flex;align-items:center;gap:8px;font-weight:600;min-width:0}.score .nm span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmpbar{position:relative;height:22px}
+.cmpbar .now,.cmpbar .usual{position:absolute;left:0;height:9px;border-radius:4px}
+.cmpbar .now{top:0;background:var(--k)}.cmpbar .usual{top:12px;background:var(--neutral-bar);opacity:.7}
+.cmpbar small{position:absolute;font-size:11px;color:var(--ink-2);white-space:nowrap}
+.status{justify-self:end;display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.status.alert{background:#fdecec;color:#c62828}.status.watch{background:#fff4e0;color:#a15c00}
+.status.normal{background:var(--surface-2);color:var(--ink-2)}.status.better{background:#e8f6ec;color:#15803d}
+[data-theme="dark"] .status.alert{background:#3a1717;color:#f87171}[data-theme="dark"] .status.watch{background:#3a2a0d;color:#fbbf24}
+[data-theme="dark"] .status.better{background:#12301d;color:#4ade80}
+.keyrow{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-3);margin-top:10px}
+.keyrow span{display:inline-flex;align-items:center;gap:6px}.keyrow b{width:16px;height:6px;border-radius:3px;display:inline-block}
 .err{color:var(--warn);font-size:13px;background:var(--surface);padding:10px;border-radius:10px;margin:10px 0}
 
 /* slide-in on scroll */
@@ -141,7 +161,7 @@ try { const t = localStorage.getItem("cx-theme"); if (t) document.documentElemen
 <nav class="nav"><div class="nav-in">
   <div class="logo"><i></i>CX Radar</div>
   <div class="links" id="links">
-    <a href="#overview">Overview</a><a href="#trends">Trends</a><a href="#spikes">Spike alerts</a>
+    <a href="#overview">Overview</a><a href="#live">Live</a><a href="#trends">Trends</a><a href="#spikes">Spike alerts</a>
     <a href="#causes">Root causes</a><a href="#reviews">Reviews</a><a href="../wrong_item/checker.html">Packing check</a>
   </div>
   <button class="toggle" id="theme">Dark mode</button>
@@ -156,6 +176,21 @@ try { const t = localStorage.getItem("cx-theme"); if (t) document.documentElemen
 <main class="wrap">
   <section id="overview" class="grid kpis" aria-label="Headline numbers"></section>
 
+
+  <div class="sec-h reveal" id="live"><h2>Live: the last 3 days</h2><span class="fresh" id="fresh"></span></div>
+  <div class="grid live">
+    <div class="card reveal">
+      <h3>Problem scores right now</h3>
+      <p class="note" id="livenote"></p>
+      <div id="scores"></div>
+      <div class="keyrow"><span><b style="background:var(--ink-2)"></b>Last 3 days</span><span><b style="background:var(--neutral-bar)"></b>Previous 4 weeks</span></div>
+    </div>
+    <div class="card reveal">
+      <h3>Complaints per day, last 30 days</h3>
+      <p class="note">The last 3 days are highlighted. Hover a day to see its top problems.</p>
+      <div class="chart" id="dailychart" style="height:400px"></div>
+    </div>
+  </div>
   <div class="sec-h reveal" id="trends"><h2>Trends</h2><span>How each problem’s share of complaints moved, week by week</span></div>
   <div class="card reveal">
     <div class="chart-head">
@@ -451,6 +486,71 @@ function render() {
 document.getElementById("more").onclick = () => { shown += 50; render(); };
 ftag.onchange = fq.oninput = () => { shown = 25; render(); };
 
+
+/* live section */
+(function () {
+  const lv = D.live, dy = D.daily;
+  if (!lv || !dy) return;
+  const ago = (Date.now() - new Date(D.updatedIso)) / 36e5;
+  const fr = document.getElementById("fresh");
+  fr.style.setProperty("--k", ago < 26 ? "#15803d" : "#d97706");
+  fr.append(el("i"), el("span", null, ago < 1 ? "Updated just now" : ago < 26 ? `Updated ${Math.round(ago)} h ago` :
+    `Updated ${Math.round(ago / 24)} days ago. Run run_daily.py to refresh`));
+  document.getElementById("livenote").textContent =
+    `${lv.recent_n} complaints from the last ${lv.recent_days} days (to ${fmt(lv.last_day)}), compared with ${lv.base_n.toLocaleString("en-IN")} from the ${lv.base_days} days before. Alert means the rise is too big to be chance.`;
+  const box = document.getElementById("scores");
+  const max = Math.max(1, ...lv.scores.flatMap(x => [x.recent, x.usual]));
+  const ST = {alert: ["▲", "Alert"], watch: ["▲", "Watch"], normal: ["●", "Normal"], better: ["▼", "Better"]};
+  const order = {alert: 0, watch: 1, normal: 2, better: 3};
+  lv.scores.filter(x => x.tag !== "other").sort((a, b) => order[a.status] - order[b.status] || b.recent - a.recent).forEach(x => {
+    const row = el("div", "score"), nm = el("div", "nm"), d = el("span", "dot");
+    d.style.background = C(x.tag); nm.append(d, el("span", null, L(x.tag)));
+    const bar = el("div", "cmpbar"); bar.style.setProperty("--k", C(x.tag));
+    const now = el("div", "now"), us = el("div", "usual");
+    now.style.width = `${78 * x.recent / max}%`; us.style.width = `${78 * x.usual / max}%`;
+    const a = el("small", null, `${x.recent}%`), b = el("small", null, `${x.usual}%`);
+    a.style.cssText = `top:-2px;left:calc(${78 * x.recent / max}% + 6px)`; b.style.cssText = `top:10px;left:calc(${78 * x.usual / max}% + 6px)`;
+    bar.append(now, us, a, b);
+    const st = el("span", "status " + x.status, `${ST[x.status][0]} ${ST[x.status][1]}`);
+    st.title = `z-score ${x.z}: ${x.count} complaints in the last ${lv.recent_days} days`;
+    row.title = `${L(x.tag)}: ${x.recent}% in the last ${lv.recent_days} days vs ${x.usual}% usually (${x.count} complaints)`;
+    row.append(nm, bar, st); box.appendChild(row);
+  });
+
+  function drawDaily() {
+    const bx = document.getElementById("dailychart"), W = bx.clientWidth || 600, H = 400, P = {l: 40, r: 10, t: 12, b: 30};
+    const n = dy.days.length, mx = Math.max(10, ...dy.totals), yMax = Math.ceil(mx / 20) * 20;
+    const bw = (W - P.l - P.r) / n, y = v => P.t + (H - P.t - P.b) * (1 - v / yMax);
+    let s = `<svg width="${W}" height="${H}" style="display:block">`;
+    for (let g = 0; g <= yMax; g += yMax / 4)
+      s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)" ${g ? 'stroke-dasharray="3 4"' : ""}/><text x="${P.l - 8}" y="${y(g) + 4}" text-anchor="end" font-size="11" fill="var(--ink-3)">${Math.round(g)}</text>`;
+    const avg = dy.totals.slice(0, -lv.recent_days).reduce((a, b) => a + b, 0) / Math.max(1, n - lv.recent_days);
+    dy.totals.forEach((v, i) => {
+      const x0 = P.l + i * bw + 1.5, w = Math.max(2, bw - 3), top = y(v), base = y(0), r = Math.min(4, w / 2, base - top);
+      const recent = i >= n - lv.recent_days;
+      s += v ? `<path class="db" data-i="${i}" d="M${x0},${base} V${top + r} Q${x0},${top} ${x0 + r},${top} H${x0 + w - r} Q${x0 + w},${top} ${x0 + w},${top + r} V${base} Z" fill="${recent ? "var(--brand-1)" : "var(--neutral-bar)"}"/>` : "";
+      if (i % 5 === 0 || i === n - 1) s += `<text x="${x0 + w / 2}" y="${H - 9}" text-anchor="middle" font-size="11" fill="var(--ink-3)">${fmt(dy.days[i])}</text>`;
+    });
+    s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(avg)}" y2="${y(avg)}" stroke="var(--brand-2)" stroke-dasharray="5 4" stroke-width="1.5"/>
+      <text x="${P.l + 6}" y="${y(avg) - 7}" font-size="11.5" font-weight="700" fill="var(--brand-2)" stroke="var(--surface)" stroke-width="4" paint-order="stroke">Average ${Math.round(avg)} a day</text>`;
+    s += `</svg><div class="tip"></div>`;
+    bx.innerHTML = s;
+    const tip = bx.querySelector(".tip");
+    bx.querySelectorAll(".db").forEach(b => {
+      b.onmouseenter = () => {
+        const i = +b.dataset.i, by = Object.entries(dy.by_tag[dy.days[i]] || {}).sort((a, c) => c[1] - a[1]).slice(0, 3);
+        b.style.opacity = .75;
+        tipRows(tip, `${fmt(dy.days[i])} · ${dy.totals[i]} complaints`, by.map(([t, k]) => [C(t), `${L(t)}: ${k}`]));
+        tip.style.top = "6px"; tip.style.left = Math.min(W - 190, P.l + i * bw) + "px";
+      };
+      b.onmouseleave = () => { b.style.opacity = 1; tip.style.display = "none"; };
+    });
+  }
+  drawDaily(); window.addEventListener("resize", () => { clearTimeout(window._dd); window._dd = setTimeout(drawDaily, 120); });
+})();
+/* reload every 30 minutes, so a scheduled run shows up without pressing refresh */
+setTimeout(() => location.reload(), 30 * 60 * 1000);
+
 /* draw + animations */
 function drawAll() { drawTrend(); drawVolume(); }
 drawStats();
@@ -470,7 +570,7 @@ const links = [...document.querySelectorAll("#links a")];
 const spy = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
 }), {rootMargin: "-40% 0px -55% 0px"}) : null;
-["overview", "trends", "spikes", "causes", "reviews"].forEach(id => { const s = document.getElementById(id); if (s && spy) spy.observe(s); });
+["overview", "live", "trends", "spikes", "causes", "reviews"].forEach(id => { const s = document.getElementById(id); if (s && spy) spy.observe(s); });
 </script>
 </body>
 </html>

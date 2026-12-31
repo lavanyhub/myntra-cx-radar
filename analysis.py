@@ -100,3 +100,47 @@ def breakdown(rows, tag):
     part = [r["review"].lower() for r in rows if r["tag"] == tag]
     return {"total": len(part),
             "parts": [(name, sum(bool(re.search(p, t)) for t in part)) for name, p in SUBS.get(tag, [])]}
+
+
+# ---------- live (daily) view ----------
+from math import sqrt
+
+def live_scores(rows, recent_days=3, base_days=28):
+    """Compare each problem's share in the last few days with the 4 weeks before.
+    Uses a two-proportion z-score: how unusual the recent share is, given how much data is behind it."""
+    last = max(date.fromisoformat(r["date"]) for r in rows)
+    age = lambda r: (last - date.fromisoformat(r["date"])).days
+    recent = [r for r in rows if age(r) < recent_days]
+    base = [r for r in rows if recent_days <= age(r) < recent_days + base_days]
+    n1, n0 = len(recent), len(base)
+    c1, c0 = Counter(r["tag"] for r in recent), Counter(r["tag"] for r in base)
+    out = []
+    for t in sorted(set(c1) | set(c0)):
+        p1, p0 = (c1[t] / n1 if n1 else 0), (c0[t] / n0 if n0 else 0)
+        p = (c1[t] + c0[t]) / max(n1 + n0, 1)
+        se = sqrt(p * (1 - p) * (1 / max(n1, 1) + 1 / max(n0, 1))) or 1
+        z = (p1 - p0) / se
+        if z >= 2.5 and c1[t] >= 10:
+            status = "alert"
+        elif z >= 1.5 and c1[t] >= 5:
+            status = "watch"
+        elif z <= -2:
+            status = "better"
+        else:
+            status = "normal"
+        out.append({"tag": t, "recent": round(100 * p1, 1), "usual": round(100 * p0, 1), "count": c1[t],
+                    "z": round(z, 2), "status": status})
+    out.sort(key=lambda s: -s["z"])
+    return {"last_day": str(last), "recent_days": recent_days, "base_days": base_days,
+            "recent_n": n1, "base_n": n0, "scores": out}
+
+def daily(rows, days=30):
+    """Complaints per day for the last `days` days, total and per problem."""
+    last = max(date.fromisoformat(r["date"]) for r in rows)
+    span = [str(last - timedelta(days=i)) for i in range(days - 1, -1, -1)]
+    c = defaultdict(Counter)
+    for r in rows:
+        if r["date"] >= span[0]:
+            c[r["date"]][r["tag"]] += 1
+    return {"days": span, "totals": [sum(c[d].values()) for d in span],
+            "by_tag": {d: dict(c[d]) for d in span}}

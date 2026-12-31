@@ -62,6 +62,21 @@ def main():
         print(f"[4] alert {'sent to Telegram' if sent else 'not sent (no Telegram token set)'}: {key}")
         open(os.path.join(OUT, "latest_alert.txt"), "w", encoding="utf-8").write(msg)
         alerted[key] = f["count"]
+    live = analysis.live_scores(rows)
+    hot = [s for s in live["scores"] if s["status"] == "alert"]
+    print(f"[4] live check, last {live['recent_days']} days ({live['recent_n']} complaints) vs previous "
+          f"{live['base_days']}: {len(hot)} alert(s), {sum(s['status'] == 'watch' for s in live['scores'])} to watch")
+    for s in hot:
+        key = f"live|{live['last_day']}|{s['tag']}"
+        if key in alerted:
+            continue
+        msg = (f"Myntra CX Radar LIVE: {dashboard.LABELS.get(s['tag'], s['tag'])} is rising\n"
+               f"Last {live['recent_days']} days: {s['recent']}% of complaints ({s['count']}), "
+               f"usual {s['usual']}% (z = {s['z']})")
+        sent = helpers.send_telegram(msg)
+        print(f"    live alert {'sent to Telegram' if sent else 'saved (no Telegram token)'}: {s['tag']}")
+        open(os.path.join(OUT, "latest_alert.txt"), "w", encoding="utf-8").write(msg)
+        alerted[key] = s["count"]
     json.dump(alerted, open(ALERTED, "w"), indent=1)
 
     path = dashboard.build(rows, flags, summaries)
