@@ -104,6 +104,15 @@ td.l,th.l{text-align:left;white-space:normal}
 .dr .t{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.dr .t i{display:block;height:100%;background:var(--d-brand)}.dr .t i.hot{background:var(--alert)}
 .dr .v{text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}
 .proof{border-left:4px solid var(--ok);padding:10px 14px;background:var(--ok-bg);border-radius:0 10px 10px 0;font-size:13.5px;margin-top:14px}.proof.no{border-color:var(--watch);background:var(--watch-bg)}
+.brief{margin-top:16px}.brief ul{list-style:none;margin:10px 0 0;padding:0}.brief li{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}.brief li:first-child{border-top:0}
+.brief li i{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px;background:var(--watch)}.brief li.alert i{background:var(--alert)}.brief li.ok i{background:var(--ok)}
+.replay{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:4px 0 14px}.replay input{flex:1;min-width:180px;accent-color:var(--brand-2)}.replay b{min-width:70px;font-variant-numeric:tabular-nums}
+#rsay{min-height:44px;font-size:14px;padding:10px 14px;border-radius:10px;background:var(--surface-2);margin-top:12px}#rsay.hit{background:var(--alert-bg);color:var(--alert);font-weight:600}
+.half{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}@media(max-width:900px){.half{grid-template-columns:minmax(0,1fr)}}
+.mv{display:grid;grid-template-columns:minmax(0,1fr) 118px 74px;gap:10px;align-items:center;font-size:13.5px;padding:8px 0;border-top:1px solid var(--line)}.mv small{color:var(--ink-3);display:block}.mv .v{text-align:right;font-variant-numeric:tabular-nums}
+.crumb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0 12px;font-size:14px}.crumb button{border:0;background:none;color:var(--brand-2);font:inherit;cursor:pointer;padding:2px;text-decoration:underline}
+#tree tr[data-v]{cursor:pointer}.few{color:var(--ink-3)}
+#trk tr.late td:first-child{box-shadow:inset 4px 0 0 var(--alert)}
 #trk input,#trk select{width:100%;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink)}
 #base th{white-space:normal;vertical-align:bottom}#base td{padding:9px 6px}#trk textarea{width:100%;min-height:58px;resize:vertical;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink)}#trk select{min-width:112px}#trk td{padding:6px 5px;vertical-align:top}#trk .iss{min-width:210px;white-space:normal;text-align:left;font-weight:400}
 .imp{grid-template-columns:1fr 1fr}@media(max-width:900px){.imp{grid-template-columns:1fr}}
@@ -113,7 +122,7 @@ td.l,th.l{text-align:left;white-space:normal}
 </style>
 <nav class="nav"><div class="nav-in">
   <div class="logo"><i></i>CX Radar</div>
-  <div class="links"><a href="index.html">Complaints dashboard</a><a href="returns-radar.html">Returns Radar</a><a class="cur" href="#top">Brand Returns Desk</a><a href="#baseline">Baseline</a><a href="#pack">Evidence pack</a><a href="#patterns">Abuse patterns</a><a href="#tracker">Action tracker</a><a href="#impact">Before / after</a><a href="#handover">Handover</a><a href="delivery-radar.html">Delivery Radar</a><a href="packing-check.html">Packing check</a><a href="dispute-desk.html">Dispute desk</a></div>
+  <div class="links"><a href="index.html">Complaints dashboard</a><a href="returns-radar.html">Returns Radar</a><a class="cur" href="#top">Brand Returns Desk</a><a href="#baseline">Baseline</a><a href="#explore">Movers</a><a href="#pack">Evidence pack</a><a href="#patterns">Abuse patterns</a><a href="#tracker">Action tracker</a><a href="#impact">Before / after</a><a href="#handover">Handover</a><a href="delivery-radar.html">Delivery Radar</a><a href="packing-check.html">Packing check</a><a href="dispute-desk.html">Dispute desk</a></div>
   <button class="toggle" id="theme">Dark mode</button>
 </div></nav>
 
@@ -125,12 +134,14 @@ td.l,th.l{text-align:left;white-space:normal}
 
 <main class="wrap">
   <section class="grid kpis" id="kpis"></section>
+  <div class="card brief"><div class="phead"><div><h3 id="btitle"></h3><p class="note" style="margin:0">Written automatically every night at about 9 PM and sent on Telegram.</p></div></div><ul id="blist"></ul></div>
 
   <div class="sec-h reveal" id="baseline"><h2>1 · Baseline and daily spikes</h2><span id="basesub"></span></div>
   <div class="card reveal" style="margin-bottom:16px">
     <h3>Every brand, every day</h3>
     <p class="note">Early return % against the brand’s own usual level, 3-day average. Darker pink means further above usual. Outlined days were flagged as a spike. Click a flagged brand to open its evidence pack.</p>
-    <div class="heat chart" id="heat"></div>
+    <div class="replay"><button class="btn main" id="play">▶ Replay the last 2 months</button><b id="rday"></b><input type="range" id="rs" aria-label="Day to show"></div>
+    <div class="heat chart" id="heat"></div><div id="rsay" aria-live="polite">Press replay to see what the desk knew on each day, and when it raised each spike.</div>
   </div>
   <div class="card reveal" style="margin-bottom:16px">
     <div class="phead"><div><h3>What to work on first</h3><p class="note">Every spike logged, live ones first, then by extra returns.</p></div>
@@ -144,24 +155,29 @@ td.l,th.l{text-align:left;white-space:normal}
     <div style="overflow-x:auto"><table id="base"></table></div>
   </div>
 
+  <div class="sec-h reveal" id="explore"><h2>Top movers and drill-down</h2><span>Who is moving today, and where exactly</span></div>
+  <div class="grid half" style="margin-bottom:16px">
+    <div class="card reveal"><h3>Rising most</h3><p class="note">Last 3 order days against the usual level</p><div id="mup"></div></div>
+    <div class="card reveal"><h3>Falling most</h3><p class="note">Same comparison. A fall after a fix is good news.</p><div id="mdown"></div></div>
+  </div>
+  <div class="card reveal"><h3>Click down from brand to style to pincode</h3><p class="note">Last 7 order days against the 28 before. Rows in grey have under 30 orders, so don’t read much into them.</p>
+    <div class="crumb" id="crumb"></div><div id="tree"></div></div>
+
   <div class="sec-h reveal" id="pack"><h2>2 · Evidence pack for the brand</h2><span>What spiked, where, why, and what to ask for</span></div>
   <div id="packwrap"><div class="picks" id="picks"></div><div class="card" id="packcard"></div></div>
 
-  <div class="sec-h reveal" id="patterns"><h2>Patterns that aren’t one brand’s fault</h2><span>Keep these out of the brand conversation</span></div>
-  <div class="grid two">
-    <div class="card reveal"><h3>Serial returners</h3><p class="note" id="sernote"></p><div style="overflow-x:auto"><table id="ser"></table></div>
-      <p class="note" style="margin:10px 0 0">For review, never for automatic blocking. Some people return a lot because sizes really don’t fit. Check the reasons and item condition first.</p></div>
-    <div class="card reveal"><h3>Warehouse errors</h3><div id="ops"></div><h3 style="margin-top:22px">Brands hit most by serial returners</h3><p class="note">Share of the brand’s returns that come from these customers.</p><div id="serb"></div></div>
-  </div>
+  <div class="sec-h reveal" id="patterns"><h2>Abuse patterns to review</h2><span>Not one brand’s fault, so keep these out of the brand conversation</span></div>
+  <div class="card reveal"><div id="ops"></div><div class="tabs" id="atabs" role="tablist"></div><p class="note" id="anote"></p><div style="overflow-x:auto"><table id="atab"></table></div>
+    <div class="safe">⚖️ <span><b>For a person to review, never for automatic blocking.</b> Families and hostels share addresses, and some people return a lot because sizes really don’t fit.</span></div></div>
 
   <div class="sec-h reveal" id="tracker"><h2>Brand action tracker</h2><span>Saved only in this browser</span></div>
   <div class="card reveal">
-    <div class="phead"><p class="note" style="margin:0">New spikes with a known cause are added as “Proposed”. Edit the owner, status and dates as the brand agrees.</p>
+    <div class="phead"><p class="note" style="margin:0">New spikes with a known cause are added as “Proposed”. Type a “Fixed on” date and section 3 works out the before and after at once. A red edge means the fix is overdue.</p>
       <div class="btns"><button class="btn" id="addrow">Add row</button><button class="btn" id="csv">Download CSV</button><button class="btn" id="resetrow">Reset</button></div></div>
     <div style="overflow-x:auto;margin-top:12px"><table id="trk"></table></div>
   </div>
 
-  <div class="sec-h reveal" id="impact"><h2>3 · Did the fix work?</h2><span>Before and after, next to similar brands over the same days</span></div>
+  <div class="sec-h reveal" id="impact"><h2>3 · Did the fix work?</h2><span>Worked out live from the tracker above</span></div>
   <div class="grid imp" id="impcards"></div>
 
   <div class="sec-h reveal" id="handover"><h2>Handover notes</h2><span>So the next person can run it</span></div>
@@ -173,17 +189,21 @@ td.l,th.l{text-align:left;white-space:normal}
         <tr><td>Brand spike</td><td class="l">Last 3 order days vs the 28 before: z ≥ 3, at least 15 returns, at least 1.3× usual. Earlier spike days are left out of “usual”.</td></tr>
         <tr><td>Style spike</td><td class="l">Same, with z ≥ 3.5. Catches a bad style hidden inside a normal-looking brand.</td></tr>
         <tr><td>Root cause</td><td class="l">One style holds at least half of the extra returns, one return reason clearly jumped in it (z ≥ 3.5), and without it the brand is no longer a spike</td></tr>
-        <tr><td>Serial returner</td><td class="l">At least 6 returns and at least 75% of orders returned</td></tr></table></div>
+        <tr><td>Serial returner</td><td class="l">At least 6 returns and at least 75% of orders returned</td></tr>
+        <tr><td>Account ring</td><td class="l">At least 4 accounts at one address, 8 returns and 60% returned, in 60 days</td></tr>
+        <tr><td>COD refuser</td><td class="l">At least 4 cash orders refused at the door, and half of all their cash orders</td></tr>
+        <tr><td>Wrong-item seller</td><td class="l">Wrong items at least 2× other sellers, z ≥ 4, at least 10 in 28 days. Orders from a warehouse in trouble are left out.</td></tr>
+        <tr><td>Money saved</td><td class="l">The drop beyond similar brands × orders in the 28 days after the fix × cost of one return. Assumes the problem would have carried on.</td></tr></table></div>
     <div class="card reveal"><h3>How far to trust the alert</h3>
-      <p style="font-size:14px;margin:8px 0">On 12 fresh fake datasets it found all 48 planted spikes and named the right cause each time. It also raised about 2 false alarms per dataset (12 brands, 8 weeks). Most said “no cause found”; 2 of 25 named a wrong cause.</p><p class="note">The planted problems were large. Smaller ones get missed, so I also simulated the brand rule 400 times per row, for a brand with 100 orders a day and a usual early return rate of 10%, with a 5-day problem.</p>
+      <p style="font-size:14px;margin:8px 0">I tested it on 12 fresh fake feeds with other brands, styles and problem sizes. It found 80 of 96 planted spikes, and got both the style and the cause right for 75. It raised 26 false alarms, about 2 per feed, and named a wrong cause for 1 of them. It also found all 12 account rings and all 12 bad sellers, with no honest address or seller flagged.</p><p class="note">Small problems get missed. This is the brand rule alone, simulated 400 times per row, for a brand with 100 orders a day and a usual early return rate of 10%, with a 5-day problem.</p>
       <table><tr><th>Return rate jumps by</th><th>Caught</th><th>Order day it shows up</th></tr>
         <tr><td>4 points</td><td>45%</td><td>day 3–4</td></tr><tr><td>6 points</td><td>76%</td><td>day 3</td></tr><tr><td>8 points</td><td>93%</td><td>day 2–3</td></tr><tr><td>10 points or more</td><td>about 100%</td><td>day 2</td></tr></table>
       <p class="note" style="margin-top:10px">Add 2 days for early returns to come in. Always check an alert before calling the brand. Small brands need a longer window.</p></div>
   </div>
   <div class="card reveal" style="margin-top:16px"><h3>Run it on real orders</h3>
     <ol class="steps" style="margin-top:12px">
-      <li><b>Export one row per order</b><p>Outlined columns are required. The rest unlock the drill-downs.</p><div class="cols"><span class="req">order_date</span><span class="req">brand</span><span class="req">returned</span><span class="req">return_date</span><span>category</span><span>business_type</span><span>style</span><span>size</span><span>fit_note</span><span>pincode</span><span>city</span><span>warehouse</span><span>payment</span><span>customer_id</span><span>customer_type</span><span>return_reason</span><span>order_value</span></div></li>
-      <li><b>Run it</b><div class="cmd"><code>python brand_desk.py --file orders.csv --actions brand_actions.csv</code><button data-copy>Copy</button></div><p>The actions file is the CSV downloaded from the tracker above. It feeds the before and after section.</p></li>
+      <li><b>Export one row per order</b><p>Outlined columns are required. The rest unlock the drill-downs.</p><div class="cols"><span class="req">order_date</span><span class="req">brand</span><span class="req">returned</span><span class="req">return_date</span><span>category</span><span>business_type</span><span>style</span><span>size</span><span>fit_note</span><span>pincode</span><span>city</span><span>warehouse</span><span>payment</span><span>customer_id</span><span>address_id</span><span>seller</span><span>cod_refused</span><span>customer_type</span><span>return_reason</span><span>order_value</span></div></li>
+      <li><b>Run it</b><div class="cmd"><code>python brand_desk.py --file orders.csv --actions brand_actions.csv --telegram</code><button data-copy>Copy</button></div><p>The actions file is the CSV downloaded from the tracker above. It feeds the before and after section.</p></li>
       <li><b>Open <code>workspaces/brands/brand_returns.html</code></b><p>Schedule it every morning. Keep order files on your own machine, never on GitHub.</p></li>
     </ol></div>
   <p class="foot" id="foot"></p>
@@ -206,36 +226,91 @@ $("lead").textContent = `${num(D.orders)} orders from ${D.brands} brands, ${fd(D
 $("basesub").textContent = `Platform return rate: ${p1(D.platform)}`;
 
 /* tracker */
-const KEY = "brand-actions-" + (D.demo ? "demo" : D.first);
-const seed = () => D.actions.map(a => ({brand:a.brand, issue:a.issue, fix:a.agreed_fix, owner:a.owner, status:a.status, agreed:a.agreed_date, fixed:a.fix_date}))
-  .concat(LOG.filter(e => known(e) && !D.actions.some(a => a.brand === e.brand && a.fix_date > e.start))
-    .map(e => ({brand:e.brand, issue:e.cause + (e.repeat ? " (came back)" : ""), fix:e.structural, owner:e.owner, status:"Proposed", agreed:"", fixed:""})));
-let T; try { T = JSON.parse(localStorage.getItem(KEY)); } catch {} if (!Array.isArray(T)) T = seed();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(T)); } catch {} kpis(); };
+const KEY = "brand-actions-v2-" + (D.demo ? "demo" : D.first);
+const plus = (s, n) => { const d = new Date(s + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const seed = () => D.actions.map(a => ({brand:a.brand, issue:a.issue, fix:a.agreed_fix, owner:a.owner, status:a.status, agreed:a.agreed_date || "", due:a.due_date || "", fixed:a.fix_date || ""}))
+  .concat(LOG.filter(e => known(e) && !D.actions.some(a => a.brand === e.brand && a.agreed_date >= e.start && a.agreed_date <= plus(e.end, 14)))
+    .map(e => ({brand:e.brand, issue:e.cause + (e.repeat ? " (came back)" : ""), fix:e.structural, owner:e.owner, status:"Proposed", agreed:"", due:"", fixed:""})));
+let T; try { T = JSON.parse(localStorage.getItem(KEY)); } catch {}
+if (Array.isArray(T)) seed().forEach(r => { if (!T.some(t => t.brand === r.brand && t.issue === r.issue)) T.push(r); }); else T = seed();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(T)); } catch {} impact(); kpis(); };
 const STS = ["Proposed", "Agreed", "In progress", "Done", "Dropped"];
+const late = r => r.due && r.due < D.today && !["Done", "Dropped"].includes(r.status);
 function tracker(){
-  $("trk").innerHTML = `<tr><th>Brand</th><th class="l">Issue</th><th class="l">Agreed fix</th><th class="l">Owner</th><th class="l">Status</th><th class="l">Agreed on</th><th class="l">Fixed on</th><th></th></tr>` +
-    T.map((r, i) => `<tr data-i="${i}">` + ["brand","issue","fix","owner"].map(k => `<td class="iss" ${k === "brand" || k === "owner" ? 'style="min-width:120px"' : ""}><textarea aria-label="${k}" data-k="${k}">${esc(r[k])}</textarea></td>`).join("") +
-      `<td><select aria-label="status" data-k="status">${STS.map(s => `<option ${s === r.status ? "selected" : ""}>${s}</option>`).join("")}</select></td>` +
-      ["agreed","fixed"].map(k => `<td><input aria-label="${k} date" type="date" data-k="${k}" value="${esc(r[k])}"></td>`).join("") + `<td><button class="btn" data-del aria-label="Delete row">✕</button></td></tr>`).join("");
+  $("trk").innerHTML = `<tr><th>Brand</th><th class="l">Issue</th><th class="l">Agreed fix</th><th class="l">Owner</th><th class="l">Status</th><th class="l">Agreed on</th><th class="l">Due</th><th class="l">Fixed on</th><th></th></tr>` +
+    T.map((r, i) => `<tr data-i="${i}" class="${late(r) ? "late" : ""}">` + ["brand","issue","fix","owner"].map(k => `<td class="iss" ${k === "brand" || k === "owner" ? 'style="min-width:110px"' : 'style="min-width:170px"'}><textarea aria-label="${k}" data-k="${k}">${esc(r[k])}</textarea></td>`).join("") +
+      `<td><select aria-label="status" data-k="status">${STS.map(s => `<option ${s === r.status ? "selected" : ""}>${s}</option>`).join("")}</select>${late(r) ? `<div style="margin-top:6px">${st("alert", "Overdue")}</div>` : ""}</td>` +
+      ["agreed","due","fixed"].map(k => `<td><input aria-label="${k} date" type="date" data-k="${k}" value="${esc(r[k])}"></td>`).join("") + `<td><button class="btn" data-del aria-label="Delete row">✕</button></td></tr>`).join("");
 }
-$("trk").addEventListener("change", e => { const k = e.target.dataset.k; if (!k) return; T[e.target.closest("tr").dataset.i][k] = e.target.value; save(); });
+$("trk").addEventListener("change", e => { const k = e.target.dataset.k; if (!k) return; const r = T[e.target.closest("tr").dataset.i]; r[k] = e.target.value; if (k === "fixed" && r.fixed) r.status = "Done"; save(); tracker(); });
 $("trk").addEventListener("click", e => { if (!e.target.matches("[data-del]")) return; T.splice(+e.target.closest("tr").dataset.i, 1); save(); tracker(); });
-$("addrow").onclick = () => { T.push({brand:"", issue:"", fix:"", owner:"", status:"Proposed", agreed:"", fixed:""}); save(); tracker(); };
-$("resetrow").onclick = () => { T = seed(); save(); tracker(); };
+$("addrow").onclick = () => { T.push({brand:"", issue:"", fix:"", owner:"", status:"Proposed", agreed:"", due:"", fixed:""}); save(); tracker(); };
+$("resetrow").onclick = () => { T = seed(); save(); tracker(); try { localStorage.removeItem(KEY); } catch {} };
 $("csv").onclick = () => { const q = s => `"${String(s ?? "").replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`;
-  const c = ["brand,issue,agreed_fix,owner,status,agreed_date,fix_date"].concat(T.map(r => [r.brand, r.issue, r.fix, r.owner, r.status, r.agreed, r.fixed].map(q).join(","))).join("\r\n");
+  const c = ["brand,issue,agreed_fix,owner,status,agreed_date,due_date,fix_date"].concat(T.map(r => [r.brand, r.issue, r.fix, r.owner, r.status, r.agreed, r.due, r.fixed].map(q).join(","))).join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + c], {type:"text/csv"})); a.download = "brand_actions.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
 
+/* before and after, worked out from daily counts for any fix date in the tracker */
+const DAY = D.daily.days, spikeOn = (b, d) => LOG.some(e => e.brand === b && known(e) && d >= e.start && d <= e.end);
+function rate(bs, idx, calm){ let n = 0, r = 0; bs.forEach(b => idx.forEach(i => { if (calm && spikeOn(b, DAY[i])) return; n += D.daily.b[b][0][i]; r += D.daily.b[b][1][i]; })); return n ? 100 * r / n : null; }
+function effect(r){
+  const b = r.brand.trim(); if (!D.daily.b[b] || !r.fixed || r.status === "Dropped") return null;
+  const mine = LOG.filter(e => e.brand === b && known(e) && e.start < r.fixed).sort((x, y) => x.start < y.start ? 1 : -1), e = mine.find(x => x.proof && r.issue.includes(x.proof.value)) || mine[0];
+  if (!e) return null;
+  const S = [], A = []; DAY.forEach((d, i) => { if (d >= e.start && d <= e.end && d < r.fixed) S.push(i); if (d >= r.fixed) A.push(i); });
+  const peers = Object.keys(D.cat).filter(x => x !== b && D.cat[x] === D.cat[b]);
+  const m = {r, e, peers, days:A.length, before:rate([b], S), after:rate([b], A), pb:rate(peers, S, true), pa:rate(peers, A, true), back:LOG.filter(x => x.brand === b && known(x) && x.cause === e.cause && x.start >= r.fixed)};
+  m.net = m.after == null ? 0 : (m.before - m.after) - ((m.pb ?? 0) - (m.pa ?? 0)); m.early = A.length < 7; m.held = !m.early && !m.back.length && m.net > 0;
+  m.avoided = m.held ? m.net / 100 * A.slice(0, 28).reduce((s, i) => s + D.daily.b[b][0][i], 0) : 0;
+  return m;
+}
+let FX = [];
 function kpis(){
   const rc = LOG.filter(known).length, live = T.filter(r => r.status !== "Dropped"), done = live.filter(r => r.status === "Done").length;
-  const held = D.impact.filter(i => i.held).length, avg = LOG.length ? Math.round(LOG.reduce((a, e) => a + e.earlier, 0) / LOG.length) : 0;
-  $("kpis").innerHTML = [["Spikes flagged", LOG.length, `${rc} with a proven cause, ${LOG.length - rc} without`, "var(--brand-1)"],
+  const judged = FX.filter(m => !m.early), avg = LOG.length ? Math.round(LOG.reduce((a, e) => a + e.earlier, 0) / LOG.length) : 0, od = T.filter(late).length;
+  $("kpis").innerHTML = [["Spikes flagged", LOG.length, `${rc} with a clear cause, ${LOG.length - rc} to check`, "var(--brand-1)"],
     ["Caught before month-end review", avg + " days", "average head start", "var(--d-brand)"],
-    ["Fixes done", live.length ? Math.round(100 * done / live.length) + "%" : "–", `${done} of ${live.length} in the tracker`, "var(--d-courier)"],
-    ["Fixes that held", `${held} of ${D.impact.length}`, D.repeat.length ? `came back: ${D.repeat.join(", ")}` : "none came back", "var(--d-warehouse)"]]
+    ["Fixes that held", `${judged.filter(m => m.held).length} of ${judged.length}`, `${done} of ${live.length} fixes done, ${od} overdue`, "var(--d-warehouse)"],
+    ["Saved by fixes", inr(FX.reduce((s, m) => s + m.avoided, 0) * cost), `early returns only, at ${inr(cost)} each`, "var(--d-courier)"]]
     .map(([l, b, s, k]) => `<div class="card kpi" style="--k:${k}"><div class="lab">${l}</div><b>${b}</b><small>${esc(s)}</small></div>`).join("");
 }
+
+/* brief, movers, drill-down */
+function daily(){
+  $("btitle").textContent = `Brief for ${new Date(D.last + "T00:00").toLocaleDateString("en-IN", {weekday:"long", day:"numeric", month:"long"})}`;
+  $("blist").innerHTML = D.brief.map(([k, t]) => `<li class="${k}"><i></i><span>${esc(t)}</span></li>`).join("");
+  const row = m => `<div class="mv"><span><b>${esc(m.style || m.brand)}</b><small>${m.style ? esc(m.brand) : "Whole brand"}</small></span><span class="v">${p1(m.now)} <small style="display:inline">from ${p1(m.usual)}</small></span><span class="v">${Math.abs(m.z) >= (m.style ? 3.5 : 3) ? st(m.z > 0 ? "alert" : "better", "Real") : Math.abs(m.z) >= 2 ? st("watch", "Maybe") : st("normal", "Chance")}</span></div>`;
+  $("mup").innerHTML = D.movers.up.map(row).join(""); $("mdown").innerHTML = D.movers.down.map(row).join("");
+}
+let path = [];
+function tree(){
+  const b = D.tree.find(x => x.v === path[0]), s = b && b.styles.find(x => x.v === path[1]);
+  $("crumb").innerHTML = [["All brands", 0]].concat(path.map((p, i) => [p, i + 1])).map(([t, n]) => n === path.length ? `<b>${esc(t)}</b>` : `<button data-n="${n}">${esc(t)}</button>`).join(" › ");
+  const cells = x => `<td>${num(x.n)}</td><td>${num(x.r)}</td><td><b>${p1(x.rate)}</b></td><td>${p1(x.usual)}</td>`;
+  const tag = (x, m) => x.n < 30 ? st("normal", "Few orders") : x.z >= m ? st("alert", "Far above") : x.z >= 2 ? st("watch", "Above") : x.z <= -2 ? st("better", "Below") : st("normal", "Normal");
+  if (!s) { const L = b ? b.styles : D.tree;
+    $("tree").innerHTML = `<div style="overflow-x:auto"><table><tr><th>${b ? "Style" : "Brand"}</th><th>Orders</th><th>Early returns</th><th>Rate</th><th>Usual</th><th>Status</th></tr>${L.map(x => `<tr data-v="${esc(x.v)}" tabindex="0"><td>${esc(x.v)} ›</td>${cells(x)}<td>${tag(x, b ? 3.5 : 3)}</td></tr>`).join("")}</table></div>`; return; }
+  const N = {reason:"Reason", size:"Size", city:"City", pincode:"Pincode"};
+  $("tree").innerHTML = `<div class="grid half">${Object.entries(s.d).filter(([, v]) => v.length).map(([k, v]) => `<div class="box"><h4>${N[k]}</h4><table><tr><th></th><th>${k === "reason" ? "Of orders" : "Orders"}</th><th>Early returns</th><th>Rate</th><th>Usual</th></tr>${v.map(x => `<tr class="${x.n < 30 ? "few" : ""}"><td>${esc(k === "reason" ? RL[x.v] || x.v : x.v)}</td>${cells(x)}</tr>`).join("")}</table></div>`).join("")}</div>`;
+}
+$("crumb").addEventListener("click", e => { const n = e.target.dataset.n; if (n != null) { path = path.slice(0, +n); tree(); } });
+const down = e => { const r = e.target.closest("tr[data-v]"); if (r) { path.push(r.dataset.v); tree(); } };
+$("tree").addEventListener("click", down); $("tree").addEventListener("keydown", e => { if (e.key === "Enter") down(e); });
+
+/* replay */
+const GD = D.grid.days, END = GD.length + 1, RS = $("rs"); let now = END, timer = null;
+RS.min = 0; RS.max = END; RS.value = END;
+function show(t){
+  now = t; RS.value = t; heat(); const d = plus(GD[0], t), hit = LOG.filter(e => e.flagged === d);
+  $("rday").textContent = fd(d); $("rsay").classList.toggle("hit", !!hit.length);
+  $("rsay").textContent = hit.length ? hit.map(e => `${fd(d)}: ${e.brand} flagged, ${e.earlier} days before the month-end review. ${known(e) ? "Traced to: " + e.cause + "." : "No clear cause, so it may be chance."}`).join(" ")
+    : `${fd(d)}: ${LOG.filter(e => e.flagged <= d).length} spikes raised so far. Returns take 2 days to come in, so the last 2 days are still blank.`;
+  return hit.length;
+}
+function stop(){ clearTimeout(timer); timer = null; $("play").textContent = "▶ Replay the last 2 months"; }
+function step(){ if (now >= END) return stop(); const h = show(now + 1); timer = setTimeout(step, h ? 2200 : 130); }
+$("play").onclick = () => { if (timer) return stop(); if (now >= END) show(0); $("play").textContent = "❚❚ Pause"; timer = setTimeout(step, 300); };
+RS.addEventListener("input", () => { stop(); show(+RS.value); });
 
 function heat(){
   const G = D.grid, L = 132, R = 8, W = Math.max(760, $("heat").clientWidth), cw = (W - L - R) / G.days.length, H = 25;
@@ -243,9 +318,10 @@ function heat(){
   G.days.forEach((d, i) => { if (i % 7 === 0) g += `<text x="${L + i * cw}" y="12" font-size="11" fill="var(--ink-3)">${fd(d)}</text>`; });
   G.rows.forEach((r, j) => { const y = 20 + j * H; const has = LOG.some(e => e.brand === r.brand);
     g += `<g class="${has ? "row" : ""}" data-b="${esc(r.brand)}"><text x="0" y="${y + 15}" font-size="12.5" fill="var(--ink)" font-weight="${has ? 700 : 400}">${esc(r.brand)}</text>`;
-    r.v.forEach((v, i) => { const w = r.v.slice(Math.max(0, i - 2), i + 1).filter(x => x != null), m = w.reduce((a, b) => a + b, 0) / (w.length || 1), x = r.usual ? m / r.usual : 1;
+    r.v.forEach((v, i) => { if (i > now - 2) { g += `<rect x="${(L + i * cw).toFixed(1)}" y="${y}" width="${(cw - 1.5).toFixed(1)}" height="${H - 5}" rx="3" fill="none" stroke="var(--line)"/>`; return; }
+      const fl = r.s[i] && LOG.some(e => e.brand === r.brand && GD[i] >= e.start && GD[i] <= e.end && e.flagged <= plus(GD[0], now)); const w = r.v.slice(Math.max(0, i - 2), i + 1).filter(x => x != null), m = w.reduce((a, b) => a + b, 0) / (w.length || 1), x = r.usual ? m / r.usual : 1;
       const o = Math.max(0, Math.min(1, (x - 1.05) / 1.1));
-      g += `<rect x="${(L + i * cw).toFixed(1)}" y="${y}" width="${(cw - 1.5).toFixed(1)}" height="${H - 5}" rx="3" fill="${o > 0 ? "var(--brand-1)" : "var(--surface-2)"}" ${o > 0 ? `fill-opacity="${(.12 + .88 * o).toFixed(2)}"` : ""} ${r.s[i] ? 'stroke="var(--ink)" stroke-width="1.3"' : ""}><title>${esc(r.brand)}, ${fd(G.days[i])}: ${p1(m)} (usual ${p1(r.usual)})${r.s[i] ? ", flagged" : ""}</title></rect>`; });
+      g += `<rect x="${(L + i * cw).toFixed(1)}" y="${y}" width="${(cw - 1.5).toFixed(1)}" height="${H - 5}" rx="3" fill="${o > 0 ? "var(--brand-1)" : "var(--surface-2)"}" ${o > 0 ? `fill-opacity="${(.12 + .88 * o).toFixed(2)}"` : ""} ${fl ? 'stroke="var(--ink)" stroke-width="1.3"' : ""}><title>${esc(r.brand)}, ${fd(G.days[i])}: ${p1(m)} (usual ${p1(r.usual)})${fl ? ", flagged" : ""}</title></rect>`; });
     g += "</g>"; });
   $("heat").innerHTML = `<svg width="${W}" height="${24 + G.rows.length * H}" role="img" aria-label="Early return rate by brand and day">${g}</svg>`;
 }
@@ -253,10 +329,10 @@ $("heat").addEventListener("click", e => { const b = e.target.closest(".row")?.d
 
 function log(){
   $("log").innerHTML = `<tr><th>Brand</th><th class="l">Likely cause</th><th>Spike days</th><th>Rate</th><th>Usual</th><th>Extra early returns</th><th>Cost</th><th>Caught before review</th><th>Status</th></tr>` +
-    LOG.map((e, i) => `<tr data-i="${i}" style="cursor:pointer"><td>${esc(e.brand)}</td><td class="l">${esc(e.cause)}${e.level === "style" ? " (only visible at style level)" : ""}</td><td>${fd(e.start)} – ${fd(e.end)}</td><td><b>${p1(e.rate)}</b></td><td>${p1(e.usual)}</td><td>${num(e.extra)}</td><td>${inr(e.extra * cost)}</td><td>${e.earlier} days</td><td>${e.live ? st("alert", "Live") : known(e) ? st("normal", "Past") : st("watch", "Check: may be chance")}${e.repeat ? " " + st("watch", "Repeat") : ""}</td></tr>`).join("");
+    LOG.map((e, i) => `<tr data-i="${i}" style="cursor:pointer"><td>${esc(e.brand)}</td><td class="l">${esc(e.cause)}${e.level === "style" ? " (only visible at style level)" : ""}</td><td>${fd(e.start)} – ${fd(e.end)}</td><td><b>${p1(e.rate)}</b></td><td>${p1(e.usual)}</td><td>${num(e.extra)}</td><td>${inr(e.extra * cost)}</td><td>${e.earlier} days</td><td>${e.live ? (known(e) ? st("alert", "Live") : st("watch", "Live, may be chance")) : known(e) ? st("normal", "Past") : st("watch", "Check: may be chance")}${e.repeat ? " " + st("watch", "Repeat") : ""}</td></tr>`).join("");
 }
 $("log").addEventListener("click", e => { const r = e.target.closest("[data-i]"); if (r) { pack(+r.dataset.i); $("pack").scrollIntoView(); } });
-$("cost").addEventListener("input", e => { cost = Math.max(0, +e.target.value || 0); log(); pack(sel); });
+$("cost").addEventListener("input", e => { cost = Math.max(0, +e.target.value || 0); log(); pack(sel); impact(); kpis(); });
 
 function base(){
   const bts = D.baseline[0]?.bt.map(b => b.bt) || [];
@@ -291,35 +367,49 @@ function pack(i){
 $("picks").addEventListener("click", e => { const b = e.target.closest("[data-j]"); if (b) pack(+b.dataset.j); });
 
 function patterns(){
-  const S = D.serial;
-  $("sernote").textContent = `${S.count} customers sent back almost everything: ${num(S.returns)} returns worth ${inr(S.value)}.`;
-  $("ser").innerHTML = `<tr><th>Customer</th><th>Orders</th><th>Returned</th><th>Return %</th><th>Mostly from</th><th>Order value</th></tr>` + S.top.slice(0, 8).map(x => `<tr><td>${D.demo ? esc(x.id) : "…" + esc(x.id.slice(-4))}</td><td>${x.orders}</td><td>${x.returns}</td><td>${p1(x.pct)}</td><td>${esc(x.brand)} (${x.brand_n})</td><td>${inr(x.value)}</td></tr>`).join("");
-  $("serb").innerHTML = S.brands.map(b => `<div class="dr"><span>${esc(b.brand)}</span><span class="t"><i class="${b.pct >= 20 ? "hot" : ""}" style="width:${b.pct}%"></i></span><span class="v">${p1(b.pct)}</span></div>`).join("");
-  $("ops").innerHTML = D.ops.length ? D.ops.map(o => `<div class="proof no"><b>${esc(o.warehouse)}</b> is sending wrong items: ${o.now.toFixed(1)} per 100 orders in the last 3 days, against ${o.usual.toFixed(1)} usually. It hits ${o.brands} brands, so the fix belongs to the warehouse. Use the <a href="packing-check.html" style="color:inherit">Packing check</a> there.</div>`).join("") : `<p class="note">No warehouse is sending unusually many wrong items.</p>`;
+  $("ops").innerHTML = D.ops.map(o => `<div class="proof no" style="margin:0 0 16px"><b>${esc(o.warehouse)}</b> is sending wrong items: ${o.now.toFixed(1)} per 100 orders in the last 3 days, against ${o.usual.toFixed(1)} usually. It hits ${o.brands} brands, so the fix belongs to the warehouse. Use the <a href="packing-check.html" style="color:inherit">Packing check</a> there.</div>`).join("");
+  const S = D.serial, R = D.rings, C = D.refusers, W = D.sellers, id = x => D.demo ? esc(x) : "…" + esc(x.slice(-4)), kb = S.brands[0];
+  const t = (h, rows) => rows.length ? `<tr>${h.map(x => `<th>${x}</th>`).join("")}</tr>` + rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("") : `<tr><td>Nothing found</td></tr>`;
+  const TABS = [
+    ["Account rings", R.found.length, `Several accounts at one address that send nearly everything back. ${R.cleared} other addresses also have many accounts but normal returns, such as hostels, so they were left alone. Next step: check the item condition and hold refunds until inspection.`,
+      t(["Address", "Pincode", "Accounts", "Orders", "Returned", "Mostly", "Reason given", "Order value"], R.found.map(x => [id(x.address), `${esc(x.pincode)}, ${esc(x.city)}`, x.accounts, x.orders, `<b>${x.returns}</b> (${p1(x.pct)})`, `${esc(x.style)} (${x.style_n})`, RL[x.reason] || esc(x.reason), inr(x.value)]))],
+    ["COD refusers", C.count, `Customers who order cash on delivery and refuse at the door. Normally ${p1(C.normal)} of cash orders are refused. ${num(C.refused)} refused parcels came from these ${C.count}. Next step: offer them prepaid only.`,
+      t(["Customer", "Cash orders", "Refused", "Refused %", "Order value"], C.top.map(x => [id(x.id), x.orders, `<b>${x.refused}</b>`, p1(x.pct), inr(x.value)]))],
+    ["Wrong-item sellers", W.filter(x => x.flag).length, `Wrong-item returns per 100 orders by marketplace seller, last 28 days. Orders from a warehouse having its own packing problem are left out, so sellers don’t take that blame. Next step: audit the seller’s next 50 parcels.`,
+      t(["Seller", "Orders", "Wrong items", "Rate", "Other sellers", "Status"], W.map(x => [esc(x.seller), num(x.orders), `<b>${x.wrong}</b>`, p1(x.rate), p1(x.others), x.flag ? st("alert", "Review") : st("normal", "Normal")]))],
+    ["Serial returners", S.count, `${S.count} customers sent back almost everything: ${num(S.returns)} returns worth ${inr(S.value)}.${kb ? ` They cause ${p1(kb.pct)} of ${esc(kb.brand)}’s returns.` : ""} Next step: check their reasons and item condition.`,
+      t(["Customer", "Orders", "Returned", "Return %", "Mostly from", "Order value"], S.top.map(x => [id(x.id), x.orders, `<b>${x.returns}</b>`, p1(x.pct), `${esc(x.brand)} (${x.brand_n})`, inr(x.value)]))]];
+  const go = i => { $("atabs").innerHTML = TABS.map((x, j) => `<button role="tab" aria-selected="${i === j}" class="${i === j ? "on" : ""}" data-j="${j}">${x[0]} · ${x[1]}</button>`).join(""); $("anote").innerHTML = TABS[i][2]; $("atab").innerHTML = TABS[i][3]; };
+  $("atabs").onclick = e => { const b = e.target.closest("[data-j]"); if (b) go(+b.dataset.j); }; go(0);
 }
 
 function impact(){
-  $("impcards").innerHTML = D.impact.length ? D.impact.map((m, i) => `<div class="card"><div class="phead"><h3>${esc(m.brand)}</h3>${m.held ? st("better", "Fix held") : st("alert", "Problem came back")}</div>
-    <p class="note">${esc(m.fix)}, done on ${fd(m.fix_date)}.</p>
-    <div class="ba"><div><b>${p1(m.before)}</b>during the spike</div><div><b>${p1(m.after)}</b>${m.after_days} days after the fix</div><div><b>${p1(m.peer_before)} → ${p1(m.peer_after)}</b>similar brands, same days</div></div>
+  FX = T.map(effect).filter(m => m && m.before != null);
+  $("impcards").innerHTML = FX.length ? FX.map((m, i) => { const drop = m.after == null ? 0 : m.before - m.after;
+    return `<div class="card"><div class="phead"><h3>${esc(m.r.brand)}</h3>${m.back.length ? st("alert", "Problem came back") : m.early ? st("watch", "Too early to tell") : m.held ? st("better", "Fix held") : st("alert", "No improvement")}</div>
+    <p class="note">${esc(m.r.fix)}. Fixed on ${fd(m.r.fixed)}.</p>
+    <div class="ba"><div><b>${p1(m.before)}</b>during the spike</div><div><b>${p1(m.after)}</b>${m.days} days after the fix</div><div><b>${p1(m.pb)} → ${p1(m.pa)}</b>similar brands, same days</div>${m.held ? `<div><b>${inr(m.avoided * cost)}</b>saved, ${num(m.avoided)} early returns</div>` : ""}</div>
     <div class="chart" id="ic${i}"></div>
-    <div class="why">${m.held ? `The rate fell ${(m.before - m.after).toFixed(1)} points while similar brands moved ${(m.peer_before - m.peer_after).toFixed(1)}. So about ${(m.before - m.after - m.peer_before + m.peer_after).toFixed(1)} points of the drop go beyond the general trend.` : `The average looks fine, but the same problem returned on ${m.back.map(b => fd(b.start)).join(", ")}. An average alone would have called this fix a success. Reopen it with the brand and check that the change is really live.`}</div></div>`).join("")
-    : `<div class="card"><p class="note">Give the script an actions file with fix dates to see before and after.</p></div>`;
+    <div class="why">${m.back.length ? `The average can look fine, but the same problem returned on ${m.back.map(b => fd(b.start)).join(", ")}. An average alone would have called this a success. Reopen it with the brand and check that the change is really live.`
+      : m.early ? `Only ${m.days} days of data since the fix. Wait for at least 7 before judging it.` : `The rate ${drop >= 0 ? "fell" : "rose"} ${Math.abs(drop).toFixed(1)} points. After taking out the change at similar brands, ${m.net.toFixed(1)} points of the drop belong to the fix.`}</div></div>`; }).join("")
+    : `<div class="card"><p class="note">Add a “Fixed on” date in the tracker to see before and after.</p></div>`;
   lines();
 }
 function lines(){
-  D.impact.forEach((m, k) => { const el = $("ic" + k); if (!el) return; const W = el.clientWidth || 500, H = 190, L = 34, R = 8, Tt = 18, B = 24, mx = Math.max(...m.roll) * 1.1, n = m.days.length;
-    const x = i => L + i * (W - L - R) / (n - 1), y = v => Tt + (H - Tt - B) * (1 - v / mx), fi = m.days.indexOf(m.fix_date);
-    let g = ""; for (let q = 0; q <= 3; q++) { const v = mx * q / 3; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 5}" y="${y(v) + 4}" text-anchor="end" font-size="10.5" fill="var(--ink-3)">${v.toFixed(0)}%</text>`; }
-    m.days.forEach((d, i) => { if (i % 14 === 0) g += `<text x="${x(i)}" y="${H - 6}" font-size="10.5" fill="var(--ink-3)">${fd(d)}</text>`; });
-    if (fi >= 0) g += `<line x1="${x(fi)}" x2="${x(fi)}" y1="${Tt - 4}" y2="${H - B}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="4 3"/><text x="${x(fi) + 5}" y="${Tt - 6}" font-size="11" fill="var(--ink-2)">fix live</text>`;
-    g += `<path d="${m.roll.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1)).join("")}" fill="none" stroke="var(--brand-1)" stroke-width="2"/>`;
-    el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(m.brand)} early return rate, 3-day average">${g}</svg>`; });
+  FX.forEach((m, k) => { const el = $("ic" + k); if (!el) return; const roll = DAY.map((_, i) => rate([m.r.brand.trim()], [i - 2, i - 1, i].filter(x => x >= 0)) ?? 0);
+    const W = el.clientWidth || 500, H = 190, L = 34, R = 8, Tt = 18, B = 24, mx = Math.max(...roll) * 1.1 || 1, n = DAY.length;
+    const x = i => L + i * (W - L - R) / Math.max(1, n - 1), y = v => Tt + (H - Tt - B) * (1 - v / mx), fi = DAY.indexOf(m.r.fixed);
+    let g = ""; m.back.concat(m.e).forEach(q => { const a = DAY.indexOf(q.start), z = DAY.indexOf(q.end); if (a >= 0) g += `<rect x="${x(a)}" y="${Tt}" width="${Math.max(3, x(z) - x(a))}" height="${H - Tt - B}" fill="var(--alert-bg)"/>`; });
+    for (let q = 0; q <= 3; q++) { const v = mx * q / 3; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 5}" y="${y(v) + 4}" text-anchor="end" font-size="10.5" fill="var(--ink-3)">${v.toFixed(0)}%</text>`; }
+    const every = Math.ceil(n / 6); DAY.forEach((d, i) => { if (i % every === 0 && x(i) < W - 40) g += `<text x="${x(i)}" y="${H - 6}" font-size="10.5" fill="var(--ink-3)">${fd(d)}</text>`; });
+    if (fi >= 0) g += `<line x1="${x(fi)}" x2="${x(fi)}" y1="${Tt - 4}" y2="${H - B}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="4 3"/><text x="${Math.min(x(fi) + 5, W - 40)}" y="${Tt - 6}" font-size="11" fill="var(--ink-2)">fix live</text>`;
+    g += `<path d="${roll.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1)).join("")}" fill="none" stroke="var(--brand-1)" stroke-width="2"/>`;
+    el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(m.r.brand)} early return rate, 3-day average, with spikes shaded">${g}</svg>`; });
 }
 
 document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = "Copied"; } catch { b.textContent = "Blocked"; } setTimeout(() => b.textContent = "Copy", 1500); });
 $("foot").textContent = (D.demo ? "Demo data: every brand, customer, warehouse and number here is made up. " : "") + `Updated ${D.updated}. Not affiliated with Myntra.`;
-kpis(); heat(); log(); base(); pack(0); patterns(); tracker(); impact();
+impact(); kpis(); daily(); show(END); $("rsay").textContent = "Press replay to see what the desk knew on each day, and when it raised each spike."; $("rsay").classList.remove("hit"); log(); base(); tree(); pack(0); patterns(); tracker();
 addEventListener("resize", () => { heat(); lines(); });
 const tb = $("theme"), setT = () => tb.textContent = document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode";
 tb.onclick = () => { const n = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = n; try { localStorage.setItem("cx-theme", n); } catch {} setT(); };

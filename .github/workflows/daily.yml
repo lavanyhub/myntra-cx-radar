@@ -29,6 +29,12 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python cloud_run.py ${{ inputs.telegram_test && '--telegram-test' || '' }}
+      - name: Brand Returns Desk, daily run on the fake order feed
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python brand_desk.py --live --telegram
       - name: Save the new data and site
         run: |
           git config user.name "cx-radar-bot"

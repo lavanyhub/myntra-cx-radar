@@ -127,20 +127,32 @@ Costs (shipping per trip, support contact, margin...) are editable on the page; 
 Run it on your own export: `python delivery_radar.py --file shipments.csv --name mydata` (column list on the page).
 
 
-## Brand Returns Desk (prototype on fake data)
+## Brand Returns Desk (runs every night on fake orders)
 
 Live page: https://lavanyhub.github.io/myntra-cx-radar/brand-returns.html
 
-Follows a return spike from detection to a checked fix:
+Follows a return spike from detection to a checked fix. GitHub Actions runs it every night with a new day of demo orders, updates the page and sends a summary on Telegram.
 
-1. **Baseline and daily spikes:** return % by brand and business type against the platform and the category, plus a log of every spike.
-2. **Evidence pack per brand:** drill-down by style, size, city, pincode, new or repeat customer, payment and warehouse. A cause is named only if one style holds at least half of the extra returns and the brand is no longer a spike without it. Serial returners and warehouse errors are kept apart from brand problems.
-3. **Action tracker and before/after:** each fix is compared with similar brands over the same days, and flagged if the problem comes back.
+1. **Baseline and daily spikes:** return % by brand and business type against the platform and category, a log of every spike, and a replay of what was known on each day.
+2. **Movers and drill-down:** what is rising and falling, then brand to style to reason, size, city and pincode.
+3. **Evidence pack per brand:** a cause is named only if one style holds at least half of the extra returns, one return reason clearly jumped in it, and the brand is no longer a spike without it.
+4. **Abuse patterns, for a person to review:** account rings at one address, repeat COD refusers, sellers sending wrong items, serial returners. Hostels and offices with many honest accounts are left alone.
+5. **Action tracker and before/after:** type a fix date and the page compares the brand with similar brands over the same days, estimates the money saved, and flags the fix if the problem comes back.
 
-**The data is fake.** Planted: a live size-chart error, a fixed size-chart error, a catalogue mismatch that comes back, a warehouse packing error and 35 serial returners. All of them are found (34 of the 35 customers), plus one false alarm, Pebble Steps, where it names no cause.
+**The orders are fake.** `demo/live_feed.py` invents them, with problems planted. Each day has its own random seed, so past days never change.
 
-**Tested on fresh data:** `python demo/stress_test.py 12` makes 12 new datasets it was not tuned on. It found 48 of 48 planted spikes with the right cause, and the bad warehouse 12 of 12 times. It also raised 25 false alarms (about 2 per dataset), 2 of them with a wrong cause named. The planted problems are large; in simulation the brand rule catches 93% of 8-point jumps but only 45% of 4-point ones.
+**Tested on fresh data** with `python demo/stress_test.py 12` (12 new feeds, other brands, styles and problem sizes):
+
+| Check | Result |
+|---|---|
+| Return spikes found | 80 of 96 |
+| Right style and cause named | 75 of 96 |
+| False alarms | 26, about 2 per feed; 1 named a wrong cause |
+| Account rings | 12 of 12, no honest address flagged |
+| Wrong-item sellers | 12 of 12, no honest seller flagged |
+
+Small problems are the ones it misses. The planted abuse is obvious; real abusers hide better, so expect lower numbers on real data.
 
 **What testing changed:** the first version missed a problem hidden in one style of a normal-looking brand, so styles are now checked separately with a stricter threshold. A fresh dataset then showed a chance blip getting a confident cause, so the return reason must now have jumped too.
 
-Run: `python demo/generate_demo_orders.py`, then `python brand_desk.py --demo`, or `python brand_desk.py --file orders.csv --actions brand_actions.csv`.
+Run: `python brand_desk.py --live`, or on your own export `python brand_desk.py --file orders.csv --actions brand_actions.csv`.
