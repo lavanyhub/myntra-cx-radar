@@ -141,6 +141,20 @@ input{flex:1;min-width:220px}
 [data-theme="dark"] .status.better{background:#12301d;color:#4ade80}
 .keyrow{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-3);margin-top:10px}
 .keyrow span{display:inline-flex;align-items:center;gap:6px}.keyrow b{width:16px;height:6px;border-radius:3px;display:inline-block}
+
+/* use your own data */
+.howto{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.howto .card,.steps li,.cmd{min-width:0}@media(max-width:900px){.howto{grid-template-columns:1fr}}
+.steps{counter-reset:st;list-style:none;padding:0;margin:12px 0 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 16px 42px;font-size:14px}
+.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--brand-1),var(--brand-2))}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:13px;top:32px;bottom:4px;width:2px;background:var(--line)}
+.steps b{display:block;margin-bottom:3px}.steps p{margin:0;color:var(--ink-2);font-size:13px}
+.cmd{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px;margin-top:7px}
+.cmd code{flex:1;font:12.5px ui-monospace,Consolas,monospace;overflow-x:auto;white-space:nowrap;color:var(--ink)}
+.cmd button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;flex:none}
+.colchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.colchips span{font:12px ui-monospace,Consolas,monospace;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:2px 7px}
+.colchips span.req{border-color:var(--brand-1)}
+.safe{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--brand-2) 8%,transparent);font-size:13px}
 .err{color:var(--warn);font-size:13px;background:var(--surface);padding:10px;border-radius:10px;margin:10px 0}
 
 /* slide-in on scroll */
@@ -162,7 +176,7 @@ try { const t = localStorage.getItem("cx-theme"); if (t) document.documentElemen
   <div class="logo"><i></i>CX Radar</div>
   <div class="links" id="links">
     <a href="#overview">Overview</a><a href="#live">Live</a><a href="#trends">Trends</a><a href="#spikes">Spike alerts</a>
-    <a href="#causes">Root causes</a><a href="#reviews">Reviews</a><a href="returns-radar.html">Returns Radar</a><a href="../wrong_item/checker.html">Packing check</a>
+    <a href="#causes">Root causes</a><a href="#reviews">Reviews</a><a href="#yourdata">Use your data</a><a href="returns-radar.html">Returns Radar</a><a href="../wrong_item/checker.html">Packing check</a>
   </div>
   <button class="toggle" id="theme">Dark mode</button>
 </div></nav>
@@ -233,6 +247,37 @@ try { const t = localStorage.getItem("cx-theme"); if (t) document.documentElemen
     <div id="list"></div>
     <button class="more" id="more">Show more</button>
   </div>
+
+
+  <div class="sec-h reveal" id="yourdata"><h2>Use your own data</h2><span>Runs on one computer. Nothing is uploaded.</span></div>
+  <div class="grid howto">
+    <div class="card reveal">
+      <h3>A. Complaint text</h3>
+      <p class="note" style="margin-bottom:0">Support tickets, chats, emails or survey comments. You get this same dashboard for your data.</p>
+      <ol class="steps">
+        <li><b>Get the code</b><p>Needs Python 3.10 or newer.</p>
+          <div class="cmd"><code>git clone https://github.com/lavanyhub/myntra-cx-radar && cd myntra-cx-radar</code><button>Copy</button></div></li>
+        <li><b>Export your complaints as a CSV</b><p>One row per complaint. You need a date column and a text column; a rating is optional. Any column names work.</p></li>
+        <li><b>Run the import</b><p>Replace the column names with yours.</p>
+          <div class="cmd"><code>python import_data.py --file tickets.csv --date-col created_at --text-col description --name tickets</code><button>Copy</button></div></li>
+        <li><b>Open the result</b><p>Open <code>workspaces/tickets/dashboard.html</code> in a browser.</p></li>
+        <li><b>Check the tags</b><p>The tagging rules were written for app reviews. Read about 50 rows, and if many tags are wrong, add your words to <code>tagger.py</code> and run step 3 again.</p></li>
+      </ol>
+    </div>
+    <div class="card reveal">
+      <h3>B. Orders and returns</h3>
+      <p class="note" style="margin-bottom:0">Finds which brand, warehouse, courier or city has rising returns, and why. <a href="returns-radar.html">See the demo</a>.</p>
+      <ol class="steps">
+        <li><b>Export one row per order as a CSV</b><p>Outlined columns are required; the others add breakdowns.</p>
+          <div class="colchips"><span class="req">order_date</span><span class="req">returned</span><span>return_date</span><span>return_reason</span><span>brand</span><span>warehouse</span><span>courier</span><span>city</span><span>category</span><span>payment</span></div></li>
+        <li><b>Run the Returns Radar</b><p>If your names differ, map them as <code>yours:ours</code>.</p>
+          <div class="cmd"><code>python returns_radar.py --file orders.csv --map created_at:order_date,is_returned:returned</code><button>Copy</button></div></li>
+        <li><b>Open the result</b><p>Open <code>workspaces/returns/returns_dashboard.html</code>. Alerts show the segment, how far above normal it is, and the reason that rose.</p></li>
+        <li><b>Run it every day</b><p>Schedule the same command each morning: Task Scheduler on Windows, cron on Mac or Linux.</p></li>
+      </ol>
+    </div>
+  </div>
+  <div class="safe reveal"><span style="font-size:18px">🔒</span><div><b>Keep customer data private.</b> Run these on your own computer or server. Don’t upload order or ticket files to GitHub: this repository’s nightly cloud job is only for the public Play Store reviews.</div></div>
 
   <p class="foot">Data: 1–3 star Google Play reviews of the Myntra Android app (India). Reviews show what made customers angry enough to write, not how often each problem happens. Not affiliated with Myntra.</p>
 </main>
@@ -558,6 +603,15 @@ ftag.onchange = fq.oninput = () => { shown = 25; render(); };
 /* reload every 30 minutes, so a scheduled run shows up without pressing refresh */
 setTimeout(() => location.reload(), 30 * 60 * 1000);
 
+
+/* copy buttons */
+document.querySelectorAll(".cmd button").forEach(b => b.onclick = async () => {
+  const t = b.previousElementSibling.textContent;
+  try { await navigator.clipboard.writeText(t); b.textContent = "Copied"; }
+  catch { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); b.textContent = "Press Ctrl+C"; }
+  setTimeout(() => b.textContent = "Copy", 1600);
+});
+
 /* draw + animations */
 function drawAll() { drawTrend(); drawVolume(); }
 drawStats();
@@ -577,7 +631,7 @@ const links = [...document.querySelectorAll("#links a")];
 const spy = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id));
 }), {rootMargin: "-40% 0px -55% 0px"}) : null;
-["overview", "live", "trends", "spikes", "causes", "reviews"].forEach(id => { const s = document.getElementById(id); if (s && spy) spy.observe(s); });
+["overview", "live", "trends", "spikes", "causes", "reviews", "yourdata"].forEach(id => { const s = document.getElementById(id); if (s && spy) spy.observe(s); });
 </script>
 </body>
 </html>
