@@ -191,7 +191,8 @@ function renderOrders() {
     r.append(d, el("span", "id", o.id), el("span", "nm", o.name), el("code", null, o.barcode), x); list.appendChild(r);
   });
   const pick = $("pick"), keep = pick.value; pick.replaceChildren();
-  if (!orders.length) pick.appendChild(new Option("Create an order first", ""));
+  if (!orders.length) pick.appendChild(new Option("No orders yet: add one in step 1 on the left", ""));
+  pick.disabled = !orders.length;
   orders.forEach((o, i) => pick.appendChild(new Option(`${o.id} · ${o.name} · ${o.colour}`, String(i))));
   if (keep && orders[keep]) pick.value = keep;
 }
