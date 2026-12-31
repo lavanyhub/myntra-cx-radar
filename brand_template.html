@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand Returns Desk · CX Radar</title>
+<style>
+:root{color-scheme:light;
+  --bg:#f3f4f8;--surface:#fff;--surface-2:#f7f8fb;--ink:#191b23;--ink-2:#5f6472;--ink-3:#8b90a0;--line:#e6e8ef;
+  --brand-1:#ff3f6c;--brand-2:#7b3fe4;--neutral-bar:#9aa3b5;--shadow:0 1px 2px rgba(20,22,40,.05),0 6px 20px rgba(20,22,40,.06);
+  --d-brand:#257de0;--d-warehouse:#f47230;--d-courier:#00b894;--d-city:#f2a600;--d-category:#ee7fac;--d-payment:#008a17;
+  --alert-bg:#fdecec;--alert:#c62828;--watch-bg:#fff4e0;--watch:#a15c00;--ok-bg:#e8f6ec;--ok:#15803d}
+[data-theme="dark"]{color-scheme:dark;
+  --bg:#101218;--surface:#191b23;--surface-2:#1f222c;--ink:#eef0f6;--ink-2:#a3a8b8;--ink-3:#767c8e;--line:#2b2f3b;--neutral-bar:#5d6577;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+  --d-brand:#338ced;--d-warehouse:#e76624;--d-courier:#00a888;--d-city:#d28e05;--d-category:#e24d8b;--d-payment:#0aac23;
+  --alert-bg:#3a1717;--alert:#f87171;--watch-bg:#3a2a0d;--watch:#fbbf24;--ok-bg:#12301d;--ok:#4ade80}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .3s,color .3s}
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1200px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}
+.logo i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--brand-1),var(--brand-2));display:inline-block}
+.links{display:flex;gap:4px;overflow-x:auto;flex:1}
+.links a{text-decoration:none;color:var(--ink-2);font-size:14px;padding:7px 12px;border-radius:99px;white-space:nowrap}
+.links a:hover{background:var(--surface-2);color:var(--ink)}.links a.cur{background:color-mix(in srgb,var(--brand-1) 12%,transparent);color:var(--brand-1);font-weight:600}
+.toggle{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.hero{background:linear-gradient(120deg,#ff3f6c 0%,#c23fd0 45%,#5b3fe4 100%);color:#fff;padding:36px 20px 92px}
+.hero-in{max-width:1200px;margin:0 auto}.hero h1{margin:0;font-size:32px;letter-spacing:-.6px}.hero p{margin:8px 0 0;opacity:.92;max-width:800px}
+.tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:3px 11px;font-size:12px;margin:0 6px 12px 0}
+.tag.demo{background:#fff;color:#c62828;border-color:#fff;font-weight:700}
+.wrap{max-width:1200px;margin:-66px auto 0;padding:0 20px 60px;position:relative}
+.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,1fr)}@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.two{grid-template-columns:1.6fr 1fr}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.card h3{margin:0;font-size:16px}.note{color:var(--ink-2);font-size:13px;margin:4px 0 14px}
+.kpi{position:relative;overflow:hidden}.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--k)}
+.kpi .lab{color:var(--ink-2);font-size:13px}.kpi b{display:block;font-size:30px;letter-spacing:-.8px;margin:4px 0 2px}.kpi small{color:var(--ink-3);font-size:12px}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:34px 2px 12px}
+.sec-h h2{margin:0;font-size:20px;letter-spacing:-.3px}.sec-h span{color:var(--ink-3);font-size:13px}
+.alerts{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.al{border-top:4px solid var(--k)}.al .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:color-mix(in srgb,var(--k) 15%,transparent);color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.st{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.st.alert{background:var(--alert-bg);color:var(--alert)}.st.watch{background:var(--watch-bg);color:var(--watch)}.st.normal{background:var(--surface-2);color:var(--ink-2)}
+.st.better{background:var(--ok-bg);color:var(--ok)}.st.explained{background:var(--surface-2);color:var(--ink-2)}
+.al h4{margin:12px 0 2px;font-size:22px;letter-spacing:-.4px}
+.cmp{display:flex;gap:22px;margin:12px 0}.cmp div{font-size:12px;color:var(--ink-2)}.cmp b{display:block;font-size:22px;color:var(--ink)}.cmp .u b{color:var(--ink-2);font-size:18px}
+.why{font-size:13px;padding:9px 11px;border-radius:10px;background:var(--surface-2);margin-top:6px}
+.al.ex{opacity:.75;border-top-color:var(--neutral-bar)}
+.chart{position:relative}.tip{position:absolute;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:12px;box-shadow:var(--shadow);display:none;white-space:nowrap;z-index:5}
+.tip b{display:block;margin-bottom:4px}.tip .r{display:flex;align-items:center;gap:7px;margin:2px 0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;margin:0 0 8px}.legend span{display:inline-flex;align-items:center;gap:6px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.tabs button{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tabs button.on{border-color:var(--ink);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--ink-3);font-size:11px;text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+th:first-child,td:first-child{text-align:left}td:first-child{font-weight:600}tr:hover td{background:var(--surface-2)}
+.bars{position:relative;width:140px;height:18px;display:inline-block;vertical-align:middle}
+.bars i{position:absolute;left:0;height:7px;border-radius:4px}.bars .n{top:0;background:var(--k)}.bars .u{top:10px;background:var(--neutral-bar)}
+.rbar{display:grid;grid-template-columns:120px 1fr 110px;gap:10px;align-items:center;margin:10px 0;font-size:13px}
+.rbar .t{position:relative;height:20px}.rbar .t i{position:absolute;left:0;height:8px;border-radius:4px}
+.rbar .t .n{top:0;background:var(--brand-2)}.rbar .t .u{top:11px;background:var(--neutral-bar)}.rbar .v{text-align:right;color:var(--ink-2)}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:12.5px}pre{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;margin:8px 0}
+.cols{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.cols span{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:12.5px}.cols span.req{border-color:var(--brand-1)}
+.foot{color:var(--ink-3);font-size:12px;margin-top:24px;text-align:center}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}}
+
+.steps{counter-reset:st;list-style:none;padding:0;margin:4px 0 0}
+.steps li{counter-increment:st;position:relative;padding:0 0 16px 42px;font-size:14px}
+.steps li::before{content:counter(st);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--brand-1),var(--brand-2))}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:13px;top:32px;bottom:4px;width:2px;background:var(--line)}
+.steps b{display:block;margin-bottom:3px}.steps p{margin:0;color:var(--ink-2);font-size:13px}
+.cmd{display:flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px;margin-top:7px}
+.cmd code{flex:1;overflow-x:auto;white-space:nowrap}
+.cmd button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;flex:none}
+.safe{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--brand-2) 8%,transparent);font-size:13px}
+.err{color:#b45309;background:var(--surface);padding:10px;border-radius:10px;margin:10px 0;font-size:13px}
+</style>
+<script>
+window.addEventListener("error", e => { const p = document.createElement("p"); p.className = "err"; p.textContent = "Part of this page failed to load: " + e.message; (document.querySelector(".wrap") || document.body).prepend(p); });
+try { const t = localStorage.getItem("cx-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body>
+<style>
+.links{scrollbar-width:none}.links::-webkit-scrollbar{display:none}
+.heat{overflow-x:auto}.heat svg{display:block}
+.heat .row{cursor:pointer}
+td.l,th.l{text-align:left;white-space:normal}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.picks button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:9px 13px;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.picks button small{display:block;color:var(--ink-3);font-size:12px}.picks button.on{border-color:var(--brand-2);box-shadow:0 0 0 2px color-mix(in srgb,var(--brand-2) 25%,transparent)}
+.phead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.phead h3{font-size:22px;letter-spacing:-.4px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:10px;padding:8px 13px;font:inherit;font-size:13px;cursor:pointer}
+.btn.main{background:linear-gradient(120deg,var(--brand-1),var(--brand-2));color:#fff;border:0;font-weight:600}
+.pk{grid-template-columns:repeat(3,1fr);margin-top:16px}@media(max-width:900px){.pk{grid-template-columns:1fr}}
+.box{background:var(--surface-2);border-radius:12px;padding:14px 16px;min-width:0}.box h4{margin:0 0 8px;font-size:14px}.box p{margin:0;font-size:13.5px}
+.dr{display:grid;grid-template-columns:minmax(0,1fr) 90px 104px;gap:8px;font-size:12.5px;align-items:center;margin:6px 0}
+.dr .t{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.dr .t i{display:block;height:100%;background:var(--d-brand)}.dr .t i.hot{background:var(--alert)}
+.dr .v{text-align:right;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.proof{border-left:4px solid var(--ok);padding:10px 14px;background:var(--ok-bg);border-radius:0 10px 10px 0;font-size:13.5px;margin-top:14px}.proof.no{border-color:var(--watch);background:var(--watch-bg)}
+#trk input,#trk select{width:100%;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink)}
+#base th{white-space:normal;vertical-align:bottom}#base td{padding:9px 6px}#trk textarea{width:100%;min-height:58px;resize:vertical;font:inherit;font-size:13px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink)}#trk select{min-width:112px}#trk td{padding:6px 5px;vertical-align:top}#trk .iss{min-width:210px;white-space:normal;text-align:left;font-weight:400}
+.imp{grid-template-columns:1fr 1fr}@media(max-width:900px){.imp{grid-template-columns:1fr}}
+.ba{display:flex;gap:26px;flex-wrap:wrap;margin:10px 0}.ba div{font-size:12px;color:var(--ink-2)}.ba b{display:block;font-size:24px;color:var(--ink)}
+.cost{display:inline-flex;gap:8px;align-items:center;font-size:13px;color:var(--ink-2)}.cost input{width:84px;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--ink)}
+@media print{body.pp .nav,body.pp .hero,body.pp main>*:not(#packwrap),body.pp .btns,body.pp .picks{display:none!important}body.pp .wrap{margin:0;padding:0}body.pp .card{box-shadow:none;border:0}.reveal{opacity:1!important;transform:none!important}}
+</style>
+<nav class="nav"><div class="nav-in">
+  <div class="logo"><i></i>CX Radar</div>
+  <div class="links"><a href="index.html">Complaints dashboard</a><a href="returns-radar.html">Returns Radar</a><a class="cur" href="#top">Brand Returns Desk</a><a href="#baseline">Baseline</a><a href="#pack">Evidence pack</a><a href="#patterns">Abuse patterns</a><a href="#tracker">Action tracker</a><a href="#impact">Before / after</a><a href="#handover">Handover</a><a href="delivery-radar.html">Delivery Radar</a><a href="packing-check.html">Packing check</a><a href="dispute-desk.html">Dispute desk</a></div>
+  <button class="toggle" id="theme">Dark mode</button>
+</div></nav>
+
+<header class="hero" id="top"><div class="hero-in">
+  <span class="tag demo" id="demotag" hidden>DEMO · FAKE ORDERS, NOT MYNTRA DATA</span><span class="tag">Spike → cause → fix → did it work?</span>
+  <h1>Brand Returns Desk: fix the return problem with the brand</h1>
+  <p id="lead"></p>
+</div></header>
+
+<main class="wrap">
+  <section class="grid kpis" id="kpis"></section>
+
+  <div class="sec-h reveal" id="baseline"><h2>1 · Baseline and daily spikes</h2><span id="basesub"></span></div>
+  <div class="card reveal" style="margin-bottom:16px">
+    <h3>Every brand, every day</h3>
+    <p class="note">Early return % against the brand’s own usual level, 3-day average. Darker pink means further above usual. Outlined days were flagged as a spike. Click a flagged brand to open its evidence pack.</p>
+    <div class="heat chart" id="heat"></div>
+  </div>
+  <div class="card reveal" style="margin-bottom:16px">
+    <div class="phead"><div><h3>What to work on first</h3><p class="note">Every spike logged, live ones first, then by extra returns.</p></div>
+      <label class="cost">Cost of one return ₹<input type="number" id="cost" min="0" value="150"></label></div>
+    <div style="overflow-x:auto"><table id="log"></table></div>
+    <p class="note" style="margin:10px 0 0">₹150 a return is my guess for shipping back, checking and repacking, not Myntra’s real cost. Change it to update the table.</p>
+  </div>
+  <div class="card reveal">
+    <h3>Brand and business type against the platform</h3>
+    <p class="note">Return % uses only orders at least 21 days old, so late returns are counted. Each brand is also compared with its category, because clothes are always returned more than beauty.</p>
+    <div style="overflow-x:auto"><table id="base"></table></div>
+  </div>
+
+  <div class="sec-h reveal" id="pack"><h2>2 · Evidence pack for the brand</h2><span>What spiked, where, why, and what to ask for</span></div>
+  <div id="packwrap"><div class="picks" id="picks"></div><div class="card" id="packcard"></div></div>
+
+  <div class="sec-h reveal" id="patterns"><h2>Patterns that aren’t one brand’s fault</h2><span>Keep these out of the brand conversation</span></div>
+  <div class="grid two">
+    <div class="card reveal"><h3>Serial returners</h3><p class="note" id="sernote"></p><div style="overflow-x:auto"><table id="ser"></table></div>
+      <p class="note" style="margin:10px 0 0">For review, never for automatic blocking. Some people return a lot because sizes really don’t fit. Check the reasons and item condition first.</p></div>
+    <div class="card reveal"><h3>Warehouse errors</h3><div id="ops"></div><h3 style="margin-top:22px">Brands hit most by serial returners</h3><p class="note">Share of the brand’s returns that come from these customers.</p><div id="serb"></div></div>
+  </div>
+
+  <div class="sec-h reveal" id="tracker"><h2>Brand action tracker</h2><span>Saved only in this browser</span></div>
+  <div class="card reveal">
+    <div class="phead"><p class="note" style="margin:0">New spikes with a known cause are added as “Proposed”. Edit the owner, status and dates as the brand agrees.</p>
+      <div class="btns"><button class="btn" id="addrow">Add row</button><button class="btn" id="csv">Download CSV</button><button class="btn" id="resetrow">Reset</button></div></div>
+    <div style="overflow-x:auto;margin-top:12px"><table id="trk"></table></div>
+  </div>
+
+  <div class="sec-h reveal" id="impact"><h2>3 · Did the fix work?</h2><span>Before and after, next to similar brands over the same days</span></div>
+  <div class="grid imp" id="impcards"></div>
+
+  <div class="sec-h reveal" id="handover"><h2>Handover notes</h2><span>So the next person can run it</span></div>
+  <div class="grid two" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+    <div class="card reveal"><h3>Rules and thresholds</h3>
+      <table style="margin-top:10px"><tr><th class="l">Term</th><th class="l">Meaning</th></tr>
+        <tr><td>Return %</td><td class="l">Returned orders ÷ all orders, for orders at least 21 days old</td></tr>
+        <tr><td>Early return %</td><td class="l">Returned within 2 days, for orders at least 2 days old. Lets us judge recent days fairly.</td></tr>
+        <tr><td>Brand spike</td><td class="l">Last 3 order days vs the 28 before: z ≥ 3, at least 15 returns, at least 1.3× usual. Earlier spike days are left out of “usual”.</td></tr>
+        <tr><td>Style spike</td><td class="l">Same, with z ≥ 3.5. Catches a bad style hidden inside a normal-looking brand.</td></tr>
+        <tr><td>Root cause</td><td class="l">One style holds at least half of the extra returns, one return reason clearly jumped in it (z ≥ 3.5), and without it the brand is no longer a spike</td></tr>
+        <tr><td>Serial returner</td><td class="l">At least 6 returns and at least 75% of orders returned</td></tr></table></div>
+    <div class="card reveal"><h3>How far to trust the alert</h3>
+      <p style="font-size:14px;margin:8px 0">On 12 fresh fake datasets it found all 48 planted spikes and named the right cause each time. It also raised about 2 false alarms per dataset (12 brands, 8 weeks). Most said “no cause found”; 2 of 25 named a wrong cause.</p><p class="note">The planted problems were large. Smaller ones get missed, so I also simulated the brand rule 400 times per row, for a brand with 100 orders a day and a usual early return rate of 10%, with a 5-day problem.</p>
+      <table><tr><th>Return rate jumps by</th><th>Caught</th><th>Order day it shows up</th></tr>
+        <tr><td>4 points</td><td>45%</td><td>day 3–4</td></tr><tr><td>6 points</td><td>76%</td><td>day 3</td></tr><tr><td>8 points</td><td>93%</td><td>day 2–3</td></tr><tr><td>10 points or more</td><td>about 100%</td><td>day 2</td></tr></table>
+      <p class="note" style="margin-top:10px">Add 2 days for early returns to come in. Always check an alert before calling the brand. Small brands need a longer window.</p></div>
+  </div>
+  <div class="card reveal" style="margin-top:16px"><h3>Run it on real orders</h3>
+    <ol class="steps" style="margin-top:12px">
+      <li><b>Export one row per order</b><p>Outlined columns are required. The rest unlock the drill-downs.</p><div class="cols"><span class="req">order_date</span><span class="req">brand</span><span class="req">returned</span><span class="req">return_date</span><span>category</span><span>business_type</span><span>style</span><span>size</span><span>fit_note</span><span>pincode</span><span>city</span><span>warehouse</span><span>payment</span><span>customer_id</span><span>customer_type</span><span>return_reason</span><span>order_value</span></div></li>
+      <li><b>Run it</b><div class="cmd"><code>python brand_desk.py --file orders.csv --actions brand_actions.csv</code><button data-copy>Copy</button></div><p>The actions file is the CSV downloaded from the tracker above. It feeds the before and after section.</p></li>
+      <li><b>Open <code>workspaces/brands/brand_returns.html</code></b><p>Schedule it every morning. Keep order files on your own machine, never on GitHub.</p></li>
+    </ol></div>
+  <p class="foot" id="foot"></p>
+</main>
+
+<script>
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num = v => Math.round(v).toLocaleString("en-IN"), inr = v => "₹" + num(v), p1 = v => v == null ? "–" : v.toFixed(1) + "%";
+const fd = s => new Date(s + "T00:00").toLocaleDateString("en-IN", {day:"numeric", month:"short"});
+const RL = {size_fit:"Size or fit", quality:"Quality", not_as_shown:"Not as shown", changed_mind:"Changed mind", wrong_item:"Wrong item", damaged:"Damaged", unknown:"No reason given"};
+const DL = {style:"Style", business_type:"Business type", size:"Size", city:"City", pincode:"Pincode", customer_type:"New or repeat customer", payment:"COD or prepaid", warehouse:"Warehouse"};
+const st = (l, t) => `<span class="st ${l}">${t}</span>`;
+const LOG = D.log, known = e => e.kind !== "unclear";
+let sel = 0, cost = 150;
+
+$("demotag").hidden = !D.demo;
+$("lead").textContent = `${num(D.orders)} orders from ${D.brands} brands, ${fd(D.first)} to ${fd(D.last)}${D.demo ? ", all made up, with problems planted to test it" : ""}. It catches a brand’s return spike within days instead of at the monthly review, finds the cause, and checks whether the fix held.`;
+$("basesub").textContent = `Platform return rate: ${p1(D.platform)}`;
+
+/* tracker */
+const KEY = "brand-actions-" + (D.demo ? "demo" : D.first);
+const seed = () => D.actions.map(a => ({brand:a.brand, issue:a.issue, fix:a.agreed_fix, owner:a.owner, status:a.status, agreed:a.agreed_date, fixed:a.fix_date}))
+  .concat(LOG.filter(e => known(e) && !D.actions.some(a => a.brand === e.brand && a.fix_date > e.start))
+    .map(e => ({brand:e.brand, issue:e.cause + (e.repeat ? " (came back)" : ""), fix:e.structural, owner:e.owner, status:"Proposed", agreed:"", fixed:""})));
+let T; try { T = JSON.parse(localStorage.getItem(KEY)); } catch {} if (!Array.isArray(T)) T = seed();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(T)); } catch {} kpis(); };
+const STS = ["Proposed", "Agreed", "In progress", "Done", "Dropped"];
+function tracker(){
+  $("trk").innerHTML = `<tr><th>Brand</th><th class="l">Issue</th><th class="l">Agreed fix</th><th class="l">Owner</th><th class="l">Status</th><th class="l">Agreed on</th><th class="l">Fixed on</th><th></th></tr>` +
+    T.map((r, i) => `<tr data-i="${i}">` + ["brand","issue","fix","owner"].map(k => `<td class="iss" ${k === "brand" || k === "owner" ? 'style="min-width:120px"' : ""}><textarea aria-label="${k}" data-k="${k}">${esc(r[k])}</textarea></td>`).join("") +
+      `<td><select aria-label="status" data-k="status">${STS.map(s => `<option ${s === r.status ? "selected" : ""}>${s}</option>`).join("")}</select></td>` +
+      ["agreed","fixed"].map(k => `<td><input aria-label="${k} date" type="date" data-k="${k}" value="${esc(r[k])}"></td>`).join("") + `<td><button class="btn" data-del aria-label="Delete row">✕</button></td></tr>`).join("");
+}
+$("trk").addEventListener("change", e => { const k = e.target.dataset.k; if (!k) return; T[e.target.closest("tr").dataset.i][k] = e.target.value; save(); });
+$("trk").addEventListener("click", e => { if (!e.target.matches("[data-del]")) return; T.splice(+e.target.closest("tr").dataset.i, 1); save(); tracker(); });
+$("addrow").onclick = () => { T.push({brand:"", issue:"", fix:"", owner:"", status:"Proposed", agreed:"", fixed:""}); save(); tracker(); };
+$("resetrow").onclick = () => { T = seed(); save(); tracker(); };
+$("csv").onclick = () => { const q = s => `"${String(s ?? "").replace(/^([=+\-@])/, "'$1").replace(/"/g, '""')}"`;
+  const c = ["brand,issue,agreed_fix,owner,status,agreed_date,fix_date"].concat(T.map(r => [r.brand, r.issue, r.fix, r.owner, r.status, r.agreed, r.fixed].map(q).join(","))).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + c], {type:"text/csv"})); a.download = "brand_actions.csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+
+function kpis(){
+  const rc = LOG.filter(known).length, live = T.filter(r => r.status !== "Dropped"), done = live.filter(r => r.status === "Done").length;
+  const held = D.impact.filter(i => i.held).length, avg = LOG.length ? Math.round(LOG.reduce((a, e) => a + e.earlier, 0) / LOG.length) : 0;
+  $("kpis").innerHTML = [["Spikes flagged", LOG.length, `${rc} with a proven cause, ${LOG.length - rc} without`, "var(--brand-1)"],
+    ["Caught before month-end review", avg + " days", "average head start", "var(--d-brand)"],
+    ["Fixes done", live.length ? Math.round(100 * done / live.length) + "%" : "–", `${done} of ${live.length} in the tracker`, "var(--d-courier)"],
+    ["Fixes that held", `${held} of ${D.impact.length}`, D.repeat.length ? `came back: ${D.repeat.join(", ")}` : "none came back", "var(--d-warehouse)"]]
+    .map(([l, b, s, k]) => `<div class="card kpi" style="--k:${k}"><div class="lab">${l}</div><b>${b}</b><small>${esc(s)}</small></div>`).join("");
+}
+
+function heat(){
+  const G = D.grid, L = 132, R = 8, W = Math.max(760, $("heat").clientWidth), cw = (W - L - R) / G.days.length, H = 25;
+  let g = "";
+  G.days.forEach((d, i) => { if (i % 7 === 0) g += `<text x="${L + i * cw}" y="12" font-size="11" fill="var(--ink-3)">${fd(d)}</text>`; });
+  G.rows.forEach((r, j) => { const y = 20 + j * H; const has = LOG.some(e => e.brand === r.brand);
+    g += `<g class="${has ? "row" : ""}" data-b="${esc(r.brand)}"><text x="0" y="${y + 15}" font-size="12.5" fill="var(--ink)" font-weight="${has ? 700 : 400}">${esc(r.brand)}</text>`;
+    r.v.forEach((v, i) => { const w = r.v.slice(Math.max(0, i - 2), i + 1).filter(x => x != null), m = w.reduce((a, b) => a + b, 0) / (w.length || 1), x = r.usual ? m / r.usual : 1;
+      const o = Math.max(0, Math.min(1, (x - 1.05) / 1.1));
+      g += `<rect x="${(L + i * cw).toFixed(1)}" y="${y}" width="${(cw - 1.5).toFixed(1)}" height="${H - 5}" rx="3" fill="${o > 0 ? "var(--brand-1)" : "var(--surface-2)"}" ${o > 0 ? `fill-opacity="${(.12 + .88 * o).toFixed(2)}"` : ""} ${r.s[i] ? 'stroke="var(--ink)" stroke-width="1.3"' : ""}><title>${esc(r.brand)}, ${fd(G.days[i])}: ${p1(m)} (usual ${p1(r.usual)})${r.s[i] ? ", flagged" : ""}</title></rect>`; });
+    g += "</g>"; });
+  $("heat").innerHTML = `<svg width="${W}" height="${24 + G.rows.length * H}" role="img" aria-label="Early return rate by brand and day">${g}</svg>`;
+}
+$("heat").addEventListener("click", e => { const b = e.target.closest(".row")?.dataset.b; const i = LOG.findIndex(x => x.brand === b); if (i >= 0) { pack(i); $("pack").scrollIntoView(); } });
+
+function log(){
+  $("log").innerHTML = `<tr><th>Brand</th><th class="l">Likely cause</th><th>Spike days</th><th>Rate</th><th>Usual</th><th>Extra early returns</th><th>Cost</th><th>Caught before review</th><th>Status</th></tr>` +
+    LOG.map((e, i) => `<tr data-i="${i}" style="cursor:pointer"><td>${esc(e.brand)}</td><td class="l">${esc(e.cause)}${e.level === "style" ? " (only visible at style level)" : ""}</td><td>${fd(e.start)} – ${fd(e.end)}</td><td><b>${p1(e.rate)}</b></td><td>${p1(e.usual)}</td><td>${num(e.extra)}</td><td>${inr(e.extra * cost)}</td><td>${e.earlier} days</td><td>${e.live ? st("alert", "Live") : known(e) ? st("normal", "Past") : st("watch", "Check: may be chance")}${e.repeat ? " " + st("watch", "Repeat") : ""}</td></tr>`).join("");
+}
+$("log").addEventListener("click", e => { const r = e.target.closest("[data-i]"); if (r) { pack(+r.dataset.i); $("pack").scrollIntoView(); } });
+$("cost").addEventListener("input", e => { cost = Math.max(0, +e.target.value || 0); log(); pack(sel); });
+
+function base(){
+  const bts = D.baseline[0]?.bt.map(b => b.bt) || [];
+  $("base").innerHTML = `<tr><th>Brand</th><th>Return %</th><th>vs platform</th><th>vs category</th>${bts.map(b => `<th>${esc(b)} %</th><th>${esc(b)}, last 3 days</th>`).join("")}<th>Early, last 3 days</th><th>Usual</th><th>Status</th></tr>` +
+    D.baseline.map(b => { const s = v => (v > 0 ? "+" : "") + v.toFixed(1) + " pts";
+      return `<tr><td>${esc(b.brand)}</td><td><b>${p1(b.pct)}</b></td><td>${s(b.pct - D.platform)}</td><td>${s(b.pct - b.cat_pct)}</td>${b.bt.map(q => `<td>${p1(q.pct)}</td><td>${p1(q.rate)}${q.flag ? " " + st("alert", "Spike") : ""}</td>`).join("")}<td>${p1(b.now)}</td><td>${p1(b.usual)}</td><td>${st(b.status, {alert:"Spike", watch:"Watch", normal:"Normal"}[b.status])}</td></tr>`; }).join("");
+}
+
+function brandMsg(e){
+  const s = e.proof, pr = s && s.proven;
+  return `Hi ${e.brand} team,\n\nReturns on ${e.level === "style" ? e.style : "your orders"} rose between ${fd(e.start)} and ${fd(e.end)}: ${p1(e.rate)} came back within 2 days, against a usual ${p1(e.usual)}.\n\n` +
+    (pr ? `Most of it comes from one ${s.dim}, ${s.value}, which holds about ${s.share}% of the extra returns. The main reason customers give is “${(RL[s.reason || e.reasons[0].reason] || s.reason).toLowerCase()}”.\n\nCould we agree on this fix: ${e.structural}\nUntil then: ${e.interim}\n\nCould you confirm an owner and a date this week? We’ll share the return rate again after the fix so we can both see whether it worked.`
+        : `We haven’t found one clear cause yet, so we aren’t asking for a fix. Has anything changed on your side in that period, such as a new batch, new photos or a price change?`) + `\n\nThanks`;
+}
+function pack(i){
+  sel = i; const e = LOG[i]; if (!e) { $("packcard").innerHTML = "<p>No spikes logged.</p>"; return; }
+  $("picks").innerHTML = LOG.map((x, j) => `<button class="${j === i ? "on" : ""}" data-j="${j}">${esc(x.brand)}<small>${fd(x.start)} – ${fd(x.end)}${x.live ? " · live" : ""}</small></button>`).join("");
+  const s = e.proof, mr = Math.max(...e.reasons.map(r => Math.max(r.now, r.usual)), 1), f = e.fit.too_small || 0, g = e.fit.too_large || 0;
+  const drill = Object.entries(e.drill).map(([k, v]) => `<div class="box"><h4>${DL[k]}</h4>${v.slice(0, 4).map(x => `<div class="dr" title="${x.r} early returns from ${x.n} orders"><span>${esc(x.v)}</span><span class="t"><i class="${x.hot ? "hot" : ""}" style="width:${x.share}%"></i></span><span class="v">${p1(x.rate)} / ${p1(x.usual)}</span></div>`).join("")}</div>`).join("");
+  $("packcard").innerHTML = `<div class="phead"><div><h3>${esc(e.brand)}: ${esc(e.cause)}</h3><p class="note">${fd(e.start)} – ${fd(e.end)} · flagged on ${fd(e.flagged)} · ${e.earlier} days before the month-end review${D.demo ? " · fake demo data" : ""}</p></div>
+      <div class="btns"><button class="btn main" id="cp">Copy message to brand</button><button class="btn" id="pr">Print or save as PDF</button></div></div>
+    <div class="cmp"><div><b>${p1(e.rate)}</b>${e.level === "style" ? esc(e.style) + ", " : ""}early return rate</div><div class="u"><b>${p1(e.usual)}</b>usual</div><div><b>${num(e.extra)}</b>extra early returns</div><div><b>${inr(e.extra * cost)}</b>cost at ${inr(cost)} each</div></div>
+    <div class="proof ${s && s.proven ? "" : "no"}">${s && s.proven ? `<b>Why we think so:</b> ${esc(s.value)} holds about ${s.share}% of the extra returns. Take it out and the brand is at ${p1(s.rate)} against a usual ${p1(s.usual)}, which is no longer a spike.${f + g > 10 && e.kind === "size_chart" ? ` Of its fit returns, ${Math.round(100 * f / (f + g))}% across the brand say “too small”.` : ""}` : `<b>Not proven:</b> no single style with one clear return reason explains this rise${s ? ` (the closest is ${esc(s.value)}, with ${s.share}% of it)` : ""}. It may be chance, so don’t ask the brand for a fix yet.`}</div>
+    <div class="grid pk"><div class="box"><h4>Quick fix this week</h4><p>${esc(e.interim)}</p></div><div class="box"><h4>Permanent fix</h4><p>${esc(e.structural)}</p></div><div class="box"><h4>Who owns it</h4><p>${esc(e.owner)}</p></div></div>
+    <h4 style="margin:22px 0 4px">Why customers returned</h4><p class="note">Early returns per 100 orders. Purple: during the spike. Grey: usual.</p>
+    ${e.reasons.map(r => `<div class="rbar"><span>${RL[r.reason] || esc(r.reason)}</span><span class="t"><i class="n" style="width:${100 * r.now / mr}%"></i><i class="u" style="width:${100 * r.usual / mr}%"></i></span><span class="v">${r.now.toFixed(1)} vs ${r.usual.toFixed(1)}</span></div>`).join("")}
+    <h4 style="margin:22px 0 4px">Where it is</h4><p class="note">Bar: share of the brand’s extra returns. Red: holds at least half of the problem and far more than its share of orders. Numbers: rate during the spike / usual.</p>
+    <div class="grid pk" style="margin-top:0">${drill}</div>`;
+  $("cp").onclick = async ev => { try { await navigator.clipboard.writeText(brandMsg(e)); ev.target.textContent = "Copied"; } catch { ev.target.textContent = "Copy blocked by browser"; } setTimeout(() => ev.target.textContent = "Copy message to brand", 1600); };
+  $("pr").onclick = () => { document.body.classList.add("pp"); window.print(); document.body.classList.remove("pp"); };
+}
+$("picks").addEventListener("click", e => { const b = e.target.closest("[data-j]"); if (b) pack(+b.dataset.j); });
+
+function patterns(){
+  const S = D.serial;
+  $("sernote").textContent = `${S.count} customers sent back almost everything: ${num(S.returns)} returns worth ${inr(S.value)}.`;
+  $("ser").innerHTML = `<tr><th>Customer</th><th>Orders</th><th>Returned</th><th>Return %</th><th>Mostly from</th><th>Order value</th></tr>` + S.top.slice(0, 8).map(x => `<tr><td>${D.demo ? esc(x.id) : "…" + esc(x.id.slice(-4))}</td><td>${x.orders}</td><td>${x.returns}</td><td>${p1(x.pct)}</td><td>${esc(x.brand)} (${x.brand_n})</td><td>${inr(x.value)}</td></tr>`).join("");
+  $("serb").innerHTML = S.brands.map(b => `<div class="dr"><span>${esc(b.brand)}</span><span class="t"><i class="${b.pct >= 20 ? "hot" : ""}" style="width:${b.pct}%"></i></span><span class="v">${p1(b.pct)}</span></div>`).join("");
+  $("ops").innerHTML = D.ops.length ? D.ops.map(o => `<div class="proof no"><b>${esc(o.warehouse)}</b> is sending wrong items: ${o.now.toFixed(1)} per 100 orders in the last 3 days, against ${o.usual.toFixed(1)} usually. It hits ${o.brands} brands, so the fix belongs to the warehouse. Use the <a href="packing-check.html" style="color:inherit">Packing check</a> there.</div>`).join("") : `<p class="note">No warehouse is sending unusually many wrong items.</p>`;
+}
+
+function impact(){
+  $("impcards").innerHTML = D.impact.length ? D.impact.map((m, i) => `<div class="card"><div class="phead"><h3>${esc(m.brand)}</h3>${m.held ? st("better", "Fix held") : st("alert", "Problem came back")}</div>
+    <p class="note">${esc(m.fix)}, done on ${fd(m.fix_date)}.</p>
+    <div class="ba"><div><b>${p1(m.before)}</b>during the spike</div><div><b>${p1(m.after)}</b>${m.after_days} days after the fix</div><div><b>${p1(m.peer_before)} → ${p1(m.peer_after)}</b>similar brands, same days</div></div>
+    <div class="chart" id="ic${i}"></div>
+    <div class="why">${m.held ? `The rate fell ${(m.before - m.after).toFixed(1)} points while similar brands moved ${(m.peer_before - m.peer_after).toFixed(1)}. So about ${(m.before - m.after - m.peer_before + m.peer_after).toFixed(1)} points of the drop go beyond the general trend.` : `The average looks fine, but the same problem returned on ${m.back.map(b => fd(b.start)).join(", ")}. An average alone would have called this fix a success. Reopen it with the brand and check that the change is really live.`}</div></div>`).join("")
+    : `<div class="card"><p class="note">Give the script an actions file with fix dates to see before and after.</p></div>`;
+  lines();
+}
+function lines(){
+  D.impact.forEach((m, k) => { const el = $("ic" + k); if (!el) return; const W = el.clientWidth || 500, H = 190, L = 34, R = 8, Tt = 18, B = 24, mx = Math.max(...m.roll) * 1.1, n = m.days.length;
+    const x = i => L + i * (W - L - R) / (n - 1), y = v => Tt + (H - Tt - B) * (1 - v / mx), fi = m.days.indexOf(m.fix_date);
+    let g = ""; for (let q = 0; q <= 3; q++) { const v = mx * q / 3; g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 5}" y="${y(v) + 4}" text-anchor="end" font-size="10.5" fill="var(--ink-3)">${v.toFixed(0)}%</text>`; }
+    m.days.forEach((d, i) => { if (i % 14 === 0) g += `<text x="${x(i)}" y="${H - 6}" font-size="10.5" fill="var(--ink-3)">${fd(d)}</text>`; });
+    if (fi >= 0) g += `<line x1="${x(fi)}" x2="${x(fi)}" y1="${Tt - 4}" y2="${H - B}" stroke="var(--ok)" stroke-width="2" stroke-dasharray="4 3"/><text x="${x(fi) + 5}" y="${Tt - 6}" font-size="11" fill="var(--ink-2)">fix live</text>`;
+    g += `<path d="${m.roll.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + "," + y(v).toFixed(1)).join("")}" fill="none" stroke="var(--brand-1)" stroke-width="2"/>`;
+    el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="${esc(m.brand)} early return rate, 3-day average">${g}</svg>`; });
+}
+
+document.querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = "Copied"; } catch { b.textContent = "Blocked"; } setTimeout(() => b.textContent = "Copy", 1500); });
+$("foot").textContent = (D.demo ? "Demo data: every brand, customer, warehouse and number here is made up. " : "") + `Updated ${D.updated}. Not affiliated with Myntra.`;
+kpis(); heat(); log(); base(); pack(0); patterns(); tracker(); impact();
+addEventListener("resize", () => { heat(); lines(); });
+const tb = $("theme"), setT = () => tb.textContent = document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode";
+tb.onclick = () => { const n = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = n; try { localStorage.setItem("cx-theme", n); } catch {} setT(); };
+setT();
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.05});
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+</script>
+<!--explore-->
+<style>
+#cxprog{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--brand-1),var(--brand-2));transition:width .1s}
+.cx-next{max-width:1160px;margin:40px auto 30px;padding:0 20px}
+.cx-next h2{font-size:22px;margin:0 0 4px;color:var(--ink)}
+.cx-next .sub{color:var(--ink-3);font-size:14px;margin:0 0 16px}
+.cx-hero{display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap;text-decoration:none;color:#fff;
+  background:linear-gradient(120deg,var(--brand-1),var(--brand-2));border-radius:18px;padding:22px 26px;box-shadow:var(--shadow);margin-bottom:14px;transition:transform .15s}
+.cx-hero:hover{transform:translateY(-2px)}
+.cx-hero small{opacity:.85;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.cx-hero b{display:block;font-size:22px;margin:2px 0}
+.cx-hero span.d{opacity:.92;font-size:14px}
+.cx-hero .go{background:#fff;color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;white-space:nowrap}
+.cx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cx-card{display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:transform .15s,border-color .15s}
+.cx-card:hover{transform:translateY(-2px);border-color:var(--brand-2)}
+.cx-card b{display:block;font-size:15px;margin-bottom:4px}
+.cx-card span{color:var(--ink-3);font-size:13px;line-height:1.45}
+.cx-card.here{opacity:.55;pointer-events:none}
+.cx-card.here b:after{content:"  · you are here";font-weight:400;font-size:12px;color:var(--ink-3)}
+.cx-top{display:inline-block;margin-top:16px;color:var(--ink-2);font-size:13px;text-decoration:none;border-bottom:1px dashed var(--line)}
+#cxfab{position:fixed;right:22px;bottom:22px;z-index:70;border:0;border-radius:999px;padding:12px 18px;font:600 14px inherit;font-family:inherit;color:#fff;cursor:pointer;
+  background:linear-gradient(120deg,var(--brand-1),var(--brand-2));box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transform:translateY(14px);pointer-events:none;transition:.2s}
+#cxfab.on{opacity:1;transform:none;pointer-events:auto}
+#cxpanel{position:fixed;right:22px;bottom:78px;z-index:70;width:280px;max-height:70vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.2);padding:12px;display:none}
+#cxpanel.open{display:block}
+#cxpanel h4{margin:8px 8px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+#cxpanel a{display:block;padding:8px 10px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px}
+#cxpanel a:hover{background:var(--surface-2)}
+#cxpanel a.act{background:var(--surface-2);font-weight:600}
+#cxpanel a.pg:after{content:" →";color:var(--ink-3)}
+@media print{#cxfab,#cxpanel,#cxprog,.cx-next{display:none}}
+</style>
+<div id="cxprog"></div>
+<section class="cx-next" id="cx-next" aria-label="Explore the other tools"></section>
+<button id="cxfab" aria-expanded="false" aria-controls="cxpanel">☰ Jump to</button>
+<nav id="cxpanel" aria-label="Jump to a section or tool"></nav>
+<script>
+(function(){
+  const HERE = "brand";
+  const ORDER = ["dashboard","returns","brand","delivery","packing","dispute"];
+  const INFO = {
+    dashboard:{t:"Complaints dashboard", d:"What thousands of real Myntra reviews complain about, checked every night.", k:/dashboard/i},
+    returns:{t:"Returns Radar", d:"Finds which brand, warehouse or courier is behind a rise in returns.", k:/returns radar/i},
+    brand:{t:"Brand Returns Desk", d:"Finds why a brand’s returns rose, agrees the fix and checks that it worked.", k:/brand returns/i},
+    delivery:{t:"Delivery Radar", d:"Finds stuck parcels, false deliveries, fake attempts and seller cancels, ranked in rupees.", k:/delivery radar/i},
+    packing:{t:"Packing check", d:"Barcode plus photo check that stops a wrong item before it ships.", k:/packing check/i},
+    dispute:{t:"Dispute desk", d:"Decides disputed returns from evidence, with a person approving.", k:/dispute desk/i}
+  };
+  const links = [...document.querySelectorAll(".nav .links a")];
+  const sections = links.filter(a => a.getAttribute("href").startsWith("#"));
+  const href = {}; href[HERE] = "#top";
+  links.forEach(a => { const h = a.getAttribute("href"); if (h.startsWith("#")) return;
+    for (const p of ORDER) if (p !== HERE && INFO[p].k.test(a.textContent)) href[p] = h; });
+  const next = ORDER.slice(ORDER.indexOf(HERE) + 1).concat(ORDER).find(p => p !== HERE && href[p]);
+  const box = document.getElementById("cx-next");
+  let h = `<h2>You’ve reached the end of ${INFO[HERE].t}</h2><p class="sub">CX Radar has six connected tools. Carry on with the next one, or pick any of them.</p>`;
+  if (next) h += `<a class="cx-hero" href="${href[next]}"><div><small>Next tool</small><b>${INFO[next].t}</b><span class="d">${INFO[next].d}</span></div><span class="go">Open ${INFO[next].t} →</span></a>`;
+  h += `<div class="cx-grid">` + ORDER.filter(p => href[p]).map(p =>
+    `<a class="cx-card ${p===HERE?"here":""}" href="${p===HERE?"#top":href[p]}"><b>${INFO[p].t}</b><span>${INFO[p].d}</span></a>`).join("") + `</div>`;
+  h += `<a class="cx-top" href="#" id="cxtop">↑ Back to the top</a>`;
+  box.innerHTML = h;
+  const panel = document.getElementById("cxpanel"), fab = document.getElementById("cxfab");
+  panel.innerHTML = `<h4>On this page</h4>` + sections.map(a => `<a href="${a.getAttribute("href")}" data-s="${a.getAttribute("href")}">${a.textContent}</a>`).join("")
+    + `<h4>Other tools</h4>` + ORDER.filter(p => p !== HERE && href[p]).map(p => `<a class="pg" href="${href[p]}">${INFO[p].t}</a>`).join("")
+    + `<h4>&nbsp;</h4><a href="#" id="cxtop2">↑ Back to the top</a>`;
+  const toTop = e => { e.preventDefault(); window.scrollTo({top:0, behavior:"smooth"}); close(); };
+  document.getElementById("cxtop").onclick = toTop; document.getElementById("cxtop2").onclick = toTop;
+  function close(){ panel.classList.remove("open"); fab.setAttribute("aria-expanded","false"); fab.textContent = "☰ Jump to"; }
+  fab.onclick = () => { const o = panel.classList.toggle("open"); fab.setAttribute("aria-expanded", o); fab.textContent = o ? "✕ Close" : "☰ Jump to"; };
+  panel.addEventListener("click", e => { if (e.target.tagName === "A" && e.target.id !== "cxtop2") close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  document.addEventListener("click", e => { if (!panel.contains(e.target) && e.target !== fab) close(); });
+  const prog = document.getElementById("cxprog");
+  const targets = sections.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  function onScroll(){
+    const y = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    prog.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + "%";
+    fab.classList.toggle("on", y > 500);
+    let cur = null; targets.forEach(t => { if (t.getBoundingClientRect().top < 140) cur = "#" + t.id; });
+    panel.querySelectorAll("a[data-s]").forEach(a => a.classList.toggle("act", a.dataset.s === cur));
+  }
+  addEventListener("scroll", onScroll, {passive:true}); onScroll();
+})();
+</script>
+<!--/explore-->
+</body>
+</html>

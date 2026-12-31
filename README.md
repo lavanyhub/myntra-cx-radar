@@ -125,3 +125,22 @@ Costs (shipping per trip, support contact, margin...) are editable on the page; 
 **The data is fake.** `demo/generate_shipments.py` makes ~90,000 invented orders with four planted problems (HUB-Lucknow stuck from 29 Dec; agents SW-PUN-03/07 false deliveries; NL-DEL-04/09 fake attempts; Urban Loom and Kavya Ethnic cancelling). The radar finds all four and raises no other alerts.
 
 Run it on your own export: `python delivery_radar.py --file shipments.csv --name mydata` (column list on the page).
+
+
+## Brand Returns Desk (prototype on fake data)
+
+Live page: https://lavanyhub.github.io/myntra-cx-radar/brand-returns.html
+
+Follows a return spike from detection to a checked fix:
+
+1. **Baseline and daily spikes:** return % by brand and business type against the platform and the category, plus a log of every spike.
+2. **Evidence pack per brand:** drill-down by style, size, city, pincode, new or repeat customer, payment and warehouse. A cause is named only if one style holds at least half of the extra returns and the brand is no longer a spike without it. Serial returners and warehouse errors are kept apart from brand problems.
+3. **Action tracker and before/after:** each fix is compared with similar brands over the same days, and flagged if the problem comes back.
+
+**The data is fake.** Planted: a live size-chart error, a fixed size-chart error, a catalogue mismatch that comes back, a warehouse packing error and 35 serial returners. All of them are found (34 of the 35 customers), plus one false alarm, Pebble Steps, where it names no cause.
+
+**Tested on fresh data:** `python demo/stress_test.py 12` makes 12 new datasets it was not tuned on. It found 48 of 48 planted spikes with the right cause, and the bad warehouse 12 of 12 times. It also raised 25 false alarms (about 2 per dataset), 2 of them with a wrong cause named. The planted problems are large; in simulation the brand rule catches 93% of 8-point jumps but only 45% of 4-point ones.
+
+**What testing changed:** the first version missed a problem hidden in one style of a normal-looking brand, so styles are now checked separately with a stricter threshold. A fresh dataset then showed a chance blip getting a confident cause, so the return reason must now have jumped too.
+
+Run: `python demo/generate_demo_orders.py`, then `python brand_desk.py --demo`, or `python brand_desk.py --file orders.csv --actions brand_actions.csv`.

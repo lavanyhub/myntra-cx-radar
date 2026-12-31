@@ -43,7 +43,7 @@ def build(rows, flags, summaries, public=False, out=None):
     if public:
         html = html.replace("../wrong_item/checker.html", "packing-check.html")
     else:
-        html = html.replace('href="returns-radar.html"', 'href="../docs/returns-radar.html"').replace('href="dispute-desk.html"', 'href="../docs/dispute-desk.html"').replace('href="delivery-radar.html"', 'href="../docs/delivery-radar.html"')
+        html = html.replace('href="returns-radar.html"', 'href="../docs/returns-radar.html"').replace('href="dispute-desk.html"', 'href="../docs/dispute-desk.html"').replace('href="delivery-radar.html"', 'href="../docs/delivery-radar.html"').replace('href="brand-returns.html"', 'href="../docs/brand-returns.html"')
     out = out or os.path.join(HERE, "outputs", "dashboard.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:

@@ -108,7 +108,7 @@ td.l{text-align:left;white-space:normal}
 </style>
 <nav class="nav"><div class="nav-in">
   <div class="logo"><i></i>CX Radar</div>
-  <div class="links"><a href="index.html">Complaints dashboard</a><a href="returns-radar.html">Returns Radar</a><a class="cur" href="#top">Delivery Radar</a><a href="#money">Where the money is</a><a href="#stuck">Stuck</a><a href="#false">False delivered</a><a href="#fake">Fake attempts</a><a href="#cancel">Seller cancels</a><a href="#couriers">Couriers</a><a href="#yourdata">Use your data</a><a href="packing-check.html">Packing check</a><a href="dispute-desk.html">Dispute desk</a></div>
+  <div class="links"><a href="index.html">Complaints dashboard</a><a href="returns-radar.html">Returns Radar</a><a href="brand-returns.html">Brand Returns Desk</a><a class="cur" href="#top">Delivery Radar</a><a href="#money">Where the money is</a><a href="#stuck">Stuck</a><a href="#false">False delivered</a><a href="#fake">Fake attempts</a><a href="#cancel">Seller cancels</a><a href="#couriers">Couriers</a><a href="#yourdata">Use your data</a><a href="packing-check.html">Packing check</a><a href="dispute-desk.html">Dispute desk</a></div>
   <button class="toggle" id="theme">Dark mode</button>
 </div></nav>
 
@@ -364,10 +364,11 @@ document.querySelectorAll(".reveal").forEach(el => io.observe(el));
 <script>
 (function(){
   const HERE = "delivery";
-  const ORDER = ["dashboard","returns","delivery","packing","dispute"];
+  const ORDER = ["dashboard","returns","brand","delivery","packing","dispute"];
   const INFO = {
     dashboard:{t:"Complaints dashboard", d:"What thousands of real Myntra reviews complain about, checked every night.", k:/dashboard/i},
     returns:{t:"Returns Radar", d:"Finds which brand, warehouse or courier is behind a rise in returns.", k:/returns radar/i},
+    brand:{t:"Brand Returns Desk", d:"Finds why a brand’s returns rose, agrees the fix and checks that it worked.", k:/brand returns/i},
     delivery:{t:"Delivery Radar", d:"Finds stuck parcels, false deliveries, fake attempts and seller cancels, ranked in rupees.", k:/delivery radar/i},
     packing:{t:"Packing check", d:"Barcode plus photo check that stops a wrong item before it ships.", k:/packing check/i},
     dispute:{t:"Dispute desk", d:"Decides disputed returns from evidence, with a person approving.", k:/dispute desk/i}
@@ -379,7 +380,7 @@ document.querySelectorAll(".reveal").forEach(el => io.observe(el));
     for (const p of ORDER) if (p !== HERE && INFO[p].k.test(a.textContent)) href[p] = h; });
   const next = ORDER.slice(ORDER.indexOf(HERE) + 1).concat(ORDER).find(p => p !== HERE && href[p]);
   const box = document.getElementById("cx-next");
-  let h = `<h2>You’ve reached the end of ${INFO[HERE].t}</h2><p class="sub">CX Radar has five connected tools. Carry on with the next one, or pick any of them.</p>`;
+  let h = `<h2>You’ve reached the end of ${INFO[HERE].t}</h2><p class="sub">CX Radar has six connected tools. Carry on with the next one, or pick any of them.</p>`;
   if (next) h += `<a class="cx-hero" href="${href[next]}"><div><small>Next tool</small><b>${INFO[next].t}</b><span class="d">${INFO[next].d}</span></div><span class="go">Open ${INFO[next].t} →</span></a>`;
   h += `<div class="cx-grid">` + ORDER.filter(p => href[p]).map(p =>
     `<a class="cx-card ${p===HERE?"here":""}" href="${p===HERE?"#top":href[p]}"><b>${INFO[p].t}</b><span>${INFO[p].d}</span></a>`).join("") + `</div>`;
