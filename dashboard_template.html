@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Myntra CX Radar</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{--bg:#f6f6f8;--card:#fff;--ink:#1d1d22;--muted:#6b6b76;--line:#e4e4ea;--accent:#e8336d;--warn:#b45309;--ok:#15803d;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--bg:#121216;--card:#1c1c22;--ink:#ececf1;--muted:#9a9aa6;--line:#2c2c35;--accent:#ff5c8d;--warn:#f59e0b;--ok:#4ade80;color-scheme:dark}}
@@ -28,7 +27,19 @@ th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;le
 select,input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink)}
 input{flex:1;min-width:200px}.rev{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .meta{color:var(--muted);font-size:12px;margin-bottom:3px}.chart{position:relative;height:320px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:8px;font-size:13px}
+.legend button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px}.legend button.off{opacity:.35}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.2);display:none;white-space:nowrap}
+.err{color:var(--warn);font-size:13px}
 </style>
+<script>
+window.addEventListener("error", e => {
+  const p = document.createElement("p"); p.className = "err";
+  p.textContent = "Part of this page failed to load: " + e.message;
+  (document.querySelector(".wrap") || document.body).prepend(p);
+});
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -39,13 +50,13 @@ input{flex:1;min-width:200px}.rev{padding:10px 0;border-bottom:1px solid var(--l
   <div class="grid two">
     <div class="card"><h2>Share of complaints by problem, per week</h2>
       <p class="note">Click a name to hide or show it. Each week adds up to 100% with the groups not shown.</p>
-      <div class="chart"><canvas id="trend"></canvas></div></div>
+      <div id="legend" class="legend"></div><div class="chart" id="trend"></div></div>
     <div class="card"><h2>All complaints by problem</h2><p class="note" id="mixnote"></p>
       <div class="bars" id="mix"></div></div>
   </div>
 
   <section class="card"><h2>Spike alerts</h2>
-    <p class="note">A week is flagged when a problem’s share beats its own earlier average by two standard deviations, with at least 20 complaints. Summaries are written by gemma3:1b on this laptop and should be read before acting.</p>
+    <p class="note">A week is flagged when a problem’s share beats its own earlier average by two standard deviations, with at least 20 complaints. Read the reviews before acting: one of these four turned out to be noise.</p>
     <div class="scroll"><table id="flags"><thead><tr><th>Week of</th><th>Problem</th><th>Share</th><th>Usual</th><th>Complaints</th><th>What the reviews say</th></tr></thead><tbody></tbody></table></div>
   </section>
 
@@ -63,21 +74,52 @@ const L = t => D.labels[t] || t;
 const fmt = d => new Date(d + "T00:00").toLocaleDateString("en-IN", {day:"numeric", month:"short"});
 document.getElementById("range").textContent = `${D.n.toLocaleString("en-IN")} complaints · ${fmt(D.first)} to ${fmt(D.last)} ${D.last.slice(0,4)} · updated ${D.updated}`;
 
-const top = D.mix.filter(m => m[0] !== "other")[0];
+const biggest = D.mix.filter(m => m[0] !== "other")[0];
 const kpis = [[D.n.toLocaleString("en-IN"), "complaints analysed"],
-  [`${(100*top[1]/D.n).toFixed(0)}%`, `are about ${L(top[0]).toLowerCase()}, the biggest problem`],
+  [`${(100*biggest[1]/D.n).toFixed(0)}%`, `are about ${L(biggest[0]).toLowerCase()}, the biggest problem`],
   [D.flags.length, "weekly spikes flagged"],
   [D.weeks.length, "weeks tracked"]];
 document.getElementById("kpis").innerHTML = kpis.map(k => `<div class="card kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
 
-const css = getComputedStyle(document.documentElement);
 const palette = ["#e8336d","#3b82f6","#f59e0b","#10b981","#8b5cf6","#64748b"];
-Chart.defaults.color = css.getPropertyValue("--muted"); Chart.defaults.borderColor = css.getPropertyValue("--line");
-new Chart(document.getElementById("trend"), {type:"line",
-  data:{labels:D.weeks.map(fmt), datasets:Object.entries(D.series).map(([t,v],i)=>({label:L(t),data:v,borderColor:palette[i],backgroundColor:palette[i],tension:.3,pointRadius:2,borderWidth:i?1.6:3}))},
-  options:{maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
-    plugins:{tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y}%`,footer:it=>`${D.weekTotals[it[0].dataIndex]} complaints that week`}}},
-    scales:{y:{ticks:{callback:v=>v+"%"},beginAtZero:true}}}});
+const hidden = new Set();
+function drawTrend() {
+  const box = document.getElementById("trend"), W = box.clientWidth || 700, H = 320, P = {l: 42, r: 12, t: 10, b: 28};
+  const shown = Object.entries(D.series).filter(([t]) => !hidden.has(t));
+  const yMax = Math.max(10, Math.ceil(Math.max(0, ...shown.flatMap(([, v]) => v)) / 10) * 10);
+  const n = D.weeks.length, x = i => P.l + (W - P.l - P.r) * (n > 1 ? i / (n - 1) : .5), y = v => P.t + (H - P.t - P.b) * (1 - v / yMax);
+  let s = `<svg width="${W}" height="${H}" style="display:block">`;
+  for (let g = 0; g <= yMax; g += 10)
+    s += `<line x1="${P.l}" x2="${W - P.r}" y1="${y(g)}" y2="${y(g)}" stroke="var(--line)"/><text x="${P.l - 6}" y="${y(g) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${g}%</text>`;
+  D.weeks.forEach((w, i) => { if (i % 2 === 0) s += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--muted)">${fmt(w)}</text>`; });
+  Object.entries(D.series).forEach(([t, v], i) => {
+    if (!hidden.has(t)) s += `<polyline fill="none" stroke="${palette[i]}" stroke-width="${i ? 1.8 : 3.2}" stroke-linejoin="round" points="${v.map((p, j) => x(j) + "," + y(p)).join(" ")}"/>`;
+  });
+  s += `<line id="hov" y1="${P.t}" y2="${H - P.b}" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/></svg><div class="tip" id="tip"></div>`;
+  box.innerHTML = s;
+  const svg = box.querySelector("svg"), tip = box.querySelector("#tip"), hov = box.querySelector("#hov");
+  svg.onmousemove = e => {
+    const r = svg.getBoundingClientRect();
+    const i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left - P.l) / (W - P.l - P.r) * (n - 1))));
+    hov.setAttribute("x1", x(i)); hov.setAttribute("x2", x(i)); hov.setAttribute("visibility", "visible");
+    tip.replaceChildren();
+    const head = document.createElement("b"); head.textContent = `Week of ${fmt(D.weeks[i])} · ${D.weekTotals[i]} complaints`; tip.appendChild(head);
+    Object.entries(D.series).forEach(([t, v], k) => {
+      if (hidden.has(t)) return;
+      const d = document.createElement("div"); d.textContent = `${L(t)}: ${v[i]}%`; d.style.color = palette[k]; tip.appendChild(d);
+    });
+    tip.style.display = "block"; tip.style.top = "8px"; tip.style.left = (x(i) + 210 > W ? x(i) - 220 : x(i) + 12) + "px";
+  };
+  svg.onmouseleave = () => { tip.style.display = "none"; hov.setAttribute("visibility", "hidden"); };
+}
+const legend = document.getElementById("legend");
+Object.keys(D.series).forEach((t, i) => {
+  const b = document.createElement("button"), sw = document.createElement("i"), lab = document.createElement("span");
+  sw.style.background = palette[i]; lab.textContent = L(t); b.append(sw, lab);
+  b.onclick = () => { hidden.has(t) ? hidden.delete(t) : hidden.add(t); b.classList.toggle("off"); drawTrend(); };
+  legend.appendChild(b);
+});
+drawTrend(); window.addEventListener("resize", drawTrend);
 
 const max = D.mix[0][1];
 document.getElementById("mixnote").textContent = "Each complaint has one tag: the problem that started the trouble.";
