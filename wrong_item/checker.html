@@ -1,150 +1,288 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Packing Check</title>
+<title>Packing Check · CX Radar</title>
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
-:root{--bg:#f6f6f8;--card:#fff;--ink:#1d1d22;--muted:#6b6b76;--line:#e4e4ea;--accent:#e8336d;--ok:#15803d;--bad:#b91c1c;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--bg:#121216;--card:#1c1c22;--ink:#ececf1;--muted:#9a9aa6;--line:#2c2c35;--accent:#ff5c8d;--ok:#4ade80;--bad:#f87171;color-scheme:dark}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
-.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 60px}h1{margin:0;font-size:24px}h2{font-size:16px;margin:0 0 10px}
-.sub,.note{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
-input,select,button{font:inherit;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-button{background:var(--accent);color:#fff;border:none;font-weight:600;cursor:pointer;margin-top:12px}button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-#reader{margin-top:10px;border-radius:10px;overflow:hidden}video{width:100%;border-radius:10px;background:#000;margin-top:10px}
-.result{margin-top:14px;padding:14px;border-radius:10px;font-weight:600}.pass{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
-.block{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}.result small{display:block;font-weight:400;color:var(--ink);margin-top:4px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{color:var(--muted);font-size:11px;text-transform:uppercase}img.thumb{width:56px;border-radius:6px}.row{display:flex;gap:8px}
+:root{color-scheme:light;
+  --bg:#f3f4f8;--surface:#fff;--surface-2:#f7f8fb;--ink:#191b23;--ink-2:#5f6472;--ink-3:#8b90a0;--line:#e6e8ef;
+  --brand-1:#ff3f6c;--brand-2:#7b3fe4;--brand-3:#257de0;--ok:#15803d;--ok-bg:#e8f6ec;--bad:#c62828;--bad-bg:#fdecec;
+  --shadow:0 1px 2px rgba(20,22,40,.05),0 6px 20px rgba(20,22,40,.06)}
+[data-theme="dark"]{color-scheme:dark;
+  --bg:#101218;--surface:#191b23;--surface-2:#1f222c;--ink:#eef0f6;--ink-2:#a3a8b8;--ink-3:#767c8e;--line:#2b2f3b;
+  --ok:#4ade80;--ok-bg:#12301d;--bad:#f87171;--bad-bg:#3a1717;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .3s,color .3s}
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1200px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}
+.logo i{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--brand-1),var(--brand-2));display:inline-block}
+.links{display:flex;gap:4px;overflow-x:auto;flex:1}
+.links a{text-decoration:none;color:var(--ink-2);font-size:14px;padding:7px 12px;border-radius:99px;white-space:nowrap}
+.links a:hover{background:var(--surface-2);color:var(--ink)}
+.toggle,.btn,.ghost{font:inherit;border-radius:10px;cursor:pointer}
+.toggle{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:13px}
+.hero{background:linear-gradient(120deg,#ff3f6c 0%,#c23fd0 45%,#5b3fe4 100%);color:#fff;padding:36px 20px 92px}
+.hero-in{max-width:1200px;margin:0 auto}.hero h1{margin:0;font-size:32px;letter-spacing:-.6px}
+.hero p{margin:8px 0 0;opacity:.92;max-width:760px}
+.tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:3px 11px;font-size:12px;margin-bottom:12px}
+.wrap{max-width:1200px;margin:-66px auto 0;padding:0 20px 60px;position:relative}
+.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,1fr)}@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.two{grid-template-columns:1fr 1.25fr;margin-top:16px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.kpi{position:relative;overflow:hidden}.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--k)}
+.kpi .lab{color:var(--ink-2);font-size:13px}.kpi b{display:block;font-size:30px;letter-spacing:-.8px;margin:4px 0 2px}.kpi small{color:var(--ink-3);font-size:12px}
+.step{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.step span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:linear-gradient(135deg,var(--brand-1),var(--brand-2));flex:none}
+.step h2{margin:0;font-size:17px}.note{color:var(--ink-2);font-size:13px;margin:4px 0 14px}
+label{display:block;font-size:12.5px;color:var(--ink-2);margin:12px 0 5px;font-weight:600}
+input,select{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);width:100%;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:none;border-color:var(--brand-2);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand-2) 18%,transparent)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{border:none;padding:11px 14px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--brand-1),var(--brand-2));box-shadow:0 4px 14px color-mix(in srgb,var(--brand-1) 30%,transparent);transition:transform .15s,box-shadow .2s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:none}
+.ghost{border:1px solid var(--line);background:var(--surface-2);color:var(--ink);padding:10px 14px;font-weight:600}
+.ghost.sm{padding:6px 10px;font-size:12.5px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.sw.on{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--brand-2);transform:scale(1.08)}
+.swname{font-size:12.5px;color:var(--ink-2);margin-top:6px}
+.orders{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.ord{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.ord .dot{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:0 0 0 1px var(--line)}
+.ord .id{font-weight:700;font-size:12px;color:var(--ink-3);min-width:72px}.ord .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ord code{font-size:12px;color:var(--ink-2)}.ord button{border:none;background:none;color:var(--ink-3);cursor:pointer;font-size:16px}
+.empty{color:var(--ink-3);font-size:13px;padding:10px 0}
+.cam{position:relative;border-radius:14px;overflow:hidden;background:#0d0f14;aspect-ratio:4/3;margin-top:12px}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam:not(.live) .target,.cam:not(.live) .hint{display:none}
+.cam .target{position:absolute;left:35%;top:35%;width:30%;height:30%;border:2px dashed rgba(255,255,255,.85);border-radius:10px;pointer-events:none}
+.cam .hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#fff;font-size:12.5px;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none}
+.cam .off{position:absolute;inset:0;display:grid;place-items:center;color:#b9bdc8;font-size:14px;text-align:center;padding:20px}
+#reader{margin-top:10px;border-radius:12px;overflow:hidden}
+.result{margin-top:14px;border-radius:14px;padding:16px 18px;display:none;align-items:flex-start;gap:14px;animation:pop .35s cubic-bezier(.2,.8,.3,1.2)}
+.result.pass{display:flex;background:var(--ok-bg);color:var(--ok)}.result.block{display:flex;background:var(--bad-bg);color:var(--bad)}
+.result .ic{font-size:28px;line-height:1}.result b{font-size:20px;display:block}.result small{color:var(--ink);font-size:13px;display:block;margin-top:2px}
+.result img{width:84px;border-radius:8px;margin-left:auto}
+@keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+.checks{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 10px;border-radius:99px;background:var(--surface-2);color:var(--ink)}
+.chk.ok::before{content:"✓";color:var(--ok);font-weight:700}.chk.no::before{content:"✕";color:var(--bad);font-weight:700}
+.logcard{margin-top:16px}.loghead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.logtools{display:flex;gap:8px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--ink-3);font-size:11px;text-transform:uppercase;letter-spacing:.4px;font-weight:600}
+tr:hover td{background:var(--surface-2)}
+.st{display:inline-block;padding:3px 10px;border-radius:99px;font-weight:700;font-size:11.5px}
+.st.pass{background:var(--ok-bg);color:var(--ok)}.st.block{background:var(--bad-bg);color:var(--bad)}
+img.thumb{width:52px;height:40px;object-fit:cover;border-radius:6px;display:block}
+.foot{color:var(--ink-3);font-size:12px;margin-top:24px;text-align:center}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.result{animation:none}}
 </style>
+<script>try { const t = localStorage.getItem("cx-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body>
-<div class="wrap">
-  <h1>Packing check</h1>
-  <p class="sub">Prototype. Scan the item before it ships: wrong barcode or wrong colour blocks the parcel, and a packing photo is saved as evidence for disputes. Orders here are test orders you create.</p>
+<nav class="nav"><div class="nav-in">
+  <div class="logo"><i></i>CX Radar</div>
+  <div class="links"><a href="../outputs/dashboard.html">Dashboard</a><a href="#orders">Orders</a><a href="#check">Packing check</a><a href="#log">Packing log</a></div>
+  <button class="toggle" id="theme">Dark mode</button>
+</div></nav>
 
-  <div class="grid">
-    <div class="card">
-      <h2>1. Create a test order</h2>
-      <label>Item name</label><input id="oname" placeholder="e.g. Blue denim shirt, size M">
-      <label>Item barcode (scan the tag or type it)</label><input id="obar" placeholder="Barcode number">
+<header class="hero"><div class="hero-in">
+  <span class="tag">Prototype · test orders only</span>
+  <h1>Packing check: stop wrong items before they ship</h1>
+  <p>Scan the item in hand before it goes in the box. A wrong barcode or wrong colour blocks the parcel, and a packing photo is saved as evidence for the dispute desk.</p>
+</div></header>
+
+<main class="wrap">
+  <section class="grid kpis" id="kpis"></section>
+
+  <div class="grid two">
+    <div class="card reveal" id="orders">
+      <div class="step"><span>1</span><h2>Create a test order</h2></div>
+      <p class="note">What the customer ordered. Scan or type the barcode on the item’s tag.</p>
+      <label for="oname">Item name</label><input id="oname" placeholder="e.g. Blue denim shirt, size M">
+      <label for="obar">Item barcode</label>
+      <div class="row"><input id="obar" placeholder="Scan or type the barcode"><button class="ghost" id="scanOrder" style="flex:0 0 auto">Scan with camera</button></div>
       <label>Expected colour</label>
-      <select id="ocol"><option>black</option><option>white</option><option>grey</option><option>red</option><option>orange</option><option>yellow</option><option>green</option><option>blue</option><option>purple</option><option>pink</option><option>brown</option></select>
-      <div class="row"><button id="scanOrder" class="ghost">Scan barcode</button><button id="addOrder">Add order</button></div>
-      <p class="note" id="orders"></p>
+      <div class="swatches" id="swatches"></div><div class="swname" id="swname"></div>
+      <div class="row" style="margin-top:16px"><button class="btn" id="addOrder">Add order</button><button class="ghost" id="sample" style="flex:0 0 auto">Add a sample order</button></div>
+      <div class="orders"><div class="loghead"><b style="font-size:14px">Open orders</b><span class="note" id="ocount" style="margin:0"></span></div><div id="olist"></div></div>
     </div>
 
-    <div class="card">
-      <h2>2. Check before packing</h2>
-      <label>Order being packed</label><select id="pick"></select>
-      <label>Picked item barcode (scan or type)</label><input id="pbar" placeholder="Barcode of the item in hand">
-      <div class="row"><button id="scanPick" class="ghost">Scan barcode</button><button id="check">Take photo and check</button></div>
+    <div class="card reveal" id="check">
+      <div class="step"><span>2</span><h2>Check before packing</h2></div>
+      <p class="note">Pick the order, scan the item in hand, then hold it inside the dashed box and press Check. Press Enter after a barcode to check straight away.</p>
+      <label for="pick">Order being packed</label><select id="pick"></select>
+      <label for="pbar">Barcode of the item in hand</label>
+      <div class="row"><input id="pbar" placeholder="Scan or type, then press Enter"><button class="ghost" id="scanPick" style="flex:0 0 auto">Scan with camera</button></div>
       <div id="reader"></div>
-      <video id="cam" autoplay playsinline muted></video>
+      <div class="cam" id="camwrap"><video id="cam" autoplay playsinline muted></video><div class="target"></div><div class="hint">Hold the item inside the box</div>
+        <div class="off" id="camoff"><div><div style="font-size:30px">📷</div>Camera is off. It starts when you press Check.<br><button class="ghost sm" id="startcam" style="margin-top:10px">Start camera now</button></div></div></div>
       <canvas id="snap" hidden></canvas>
-      <div id="out"></div>
+      <button class="btn" id="runcheck" style="width:100%;margin-top:12px">Take photo and check</button>
+      <div class="result" id="out"><div class="ic" id="ric"></div><div><b id="rtitle"></b><small id="rwhy"></small><div class="checks" id="rchecks"></div></div><img id="rimg" alt="Packing photo"></div>
     </div>
   </div>
 
-  <div class="card" style="margin-top:16px">
-    <h2>Packing log</h2>
-    <p class="note">Every check is kept here with its photo. This is the evidence the dispute desk asks for. Stored only in this browser.</p>
-    <table><thead><tr><th>Time</th><th>Order</th><th>Result</th><th>Why</th><th>Photo</th></tr></thead><tbody id="log"></tbody></table>
-    <button class="ghost" id="export" style="width:auto">Download log as CSV</button>
+  <div class="card logcard reveal" id="log">
+    <div class="loghead">
+      <div><div class="step"><span>3</span><h2>Packing log</h2></div><p class="note" style="margin:4px 0 0">Every check with its photo: the evidence the dispute desk asks for. Stored only in this browser.</p></div>
+      <div class="logtools"><select id="lfilter" style="width:auto"><option value="">All results</option><option value="PASS">Passed</option><option value="BLOCK">Blocked</option></select>
+        <button class="ghost sm" id="export">Download CSV</button><button class="ghost sm" id="clear">Clear log</button></div>
+    </div>
+    <div style="overflow-x:auto"><table><thead><tr><th>Photo</th><th>Time</th><th>Order</th><th>Item</th><th>Result</th><th>Why</th></tr></thead><tbody id="logbody"></tbody></table></div>
+    <div class="empty" id="logempty">No checks yet. Create an order and run your first check.</div>
   </div>
-</div>
+
+  <p class="foot">Prototype for the Myntra CX Radar project. The colour check averages the centre of the photo, so lighting and patterns can fool it; a real warehouse would add weight or image matching. Not affiliated with Myntra.</p>
+</main>
+
 <script>
 const $ = id => document.getElementById(id);
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+                set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
 let orders = store.get("orders", []), log = store.get("log", []);
 
+/* theme */
+const tb = $("theme"); const lab = () => tb.textContent = document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode";
+tb.onclick = () => { const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = t; lab(); try { localStorage.setItem("cx-theme", t); } catch {} }; lab();
+
+/* colours */
 const COLOURS = {black:[30,30,30],white:[235,235,235],grey:[128,128,128],red:[200,40,40],orange:[235,130,40],yellow:[230,210,60],
   green:[50,140,70],blue:[40,80,180],purple:[120,60,150],pink:[230,130,170],brown:[120,80,50]};
-function nearestColour([r,g,b]) {
+const rgb = c => `rgb(${COLOURS[c].join(",")})`;
+let colour = "blue";
+Object.keys(COLOURS).forEach(c => {
+  const b = el("button", "sw"); b.style.background = rgb(c); b.title = c; b.setAttribute("aria-label", c);
+  b.onclick = () => { colour = c; paintSwatches(); }; $("swatches").appendChild(b);
+});
+function paintSwatches() { [...$("swatches").children].forEach(b => b.classList.toggle("on", b.title === colour)); $("swname").textContent = `Selected: ${colour}`; }
+paintSwatches();
+function nearestColour([r, g, b]) {
   let best = null, dist = Infinity;
-  for (const [name,[R,G,B]] of Object.entries(COLOURS)) {
-    const d = (r-R)**2 + (g-G)**2 + (b-B)**2;
-    if (d < dist) { dist = d; best = name; }
-  }
+  for (const [name, [R, G, B]] of Object.entries(COLOURS)) { const d = (r-R)**2 + (g-G)**2 + (b-B)**2; if (d < dist) { dist = d; best = name; } }
   return best;
 }
 
-function renderOrders() {
-  $("orders").textContent = orders.length ? `${orders.length} test order(s) saved.` : "No orders yet.";
-  $("pick").innerHTML = "";
-  orders.forEach((o, i) => { const opt = document.createElement("option"); opt.value = i; opt.textContent = `${o.id}: ${o.name} (${o.colour})`; $("pick").appendChild(opt); });
-}
-function renderLog() {
-  $("log").innerHTML = "";
-  log.slice().reverse().forEach(e => {
-    const tr = document.createElement("tr");
-    [e.time, e.order, e.result, e.why].forEach((v, i) => { const td = document.createElement("td"); td.textContent = v;
-      if (i === 2) td.style.color = v === "PASS" ? "var(--ok)" : "var(--bad)"; tr.appendChild(td); });
-    const td = document.createElement("td"); if (e.photo) { const img = new Image(); img.src = e.photo; img.className = "thumb"; td.appendChild(img); }
-    tr.appendChild(td); $("log").appendChild(tr);
-  });
+/* KPIs */
+function renderKpis() {
+  const pass = log.filter(e => e.result === "PASS").length, block = log.length - pass;
+  const tiles = [["Open orders", orders.length, "test orders you created", "var(--brand-3)"],
+    ["Checks run", log.length, "each with a packing photo", "var(--brand-2)"],
+    ["Passed", pass, "barcode and colour matched", "var(--ok)"],
+    ["Blocked", block, log.length ? `${Math.round(100 * block / log.length)}% of checks stopped` : "wrong items stopped before shipping", "var(--bad)"]];
+  $("kpis").replaceChildren(...tiles.map(([l, v, s, c]) => { const d = el("div", "card kpi"); d.style.setProperty("--k", c); d.append(el("div", "lab", l), el("b", null, String(v)), el("small", null, s)); return d; }));
 }
 
+/* orders */
+function renderOrders() {
+  $("ocount").textContent = orders.length ? `${orders.length} order${orders.length > 1 ? "s" : ""}` : "";
+  const list = $("olist"); list.replaceChildren();
+  if (!orders.length) list.appendChild(el("div", "empty", "No orders yet. Add one above, or add a sample order to try it out."));
+  orders.forEach((o, i) => {
+    const r = el("div", "ord"), d = el("span", "dot"); d.style.background = rgb(o.colour);
+    const x = el("button", null, "×"); x.title = "Remove order"; x.onclick = () => { orders.splice(i, 1); save(); };
+    r.append(d, el("span", "id", o.id), el("span", "nm", o.name), el("code", null, o.barcode), x); list.appendChild(r);
+  });
+  const pick = $("pick"), keep = pick.value; pick.replaceChildren();
+  if (!orders.length) pick.appendChild(new Option("Create an order first", ""));
+  orders.forEach((o, i) => pick.appendChild(new Option(`${o.id} · ${o.name} · ${o.colour}`, String(i))));
+  if (keep && orders[keep]) pick.value = keep;
+}
+function save() { store.set("orders", orders); store.set("log", log); renderOrders(); renderLog(); renderKpis(); }
+function addOrder(name, bar, col) {
+  const n = orders.reduce((m, o) => Math.max(m, +o.id.split("-")[1] || 0), 0) + 1;
+  orders.push({ id: "TEST-" + String(n).padStart(3, "0"), name, barcode: bar, colour: col }); save();
+  $("pick").value = String(orders.length - 1);
+}
+$("addOrder").onclick = () => {
+  const name = $("oname").value.trim(), bar = $("obar").value.trim();
+  if (!name || !bar) { ($("oname").value ? $("obar") : $("oname")).focus(); flash(!name ? $("oname") : $("obar")); return; }
+  addOrder(name, bar, colour); $("oname").value = $("obar").value = ""; $("oname").focus();
+};
+$("obar").addEventListener("keydown", e => { if (e.key === "Enter") $("addOrder").click(); });
+$("sample").onclick = () => addOrder("Blue denim shirt, size M", "8901234567890", "blue");
+function flash(inp) { inp.style.borderColor = "var(--bad)"; setTimeout(() => inp.style.borderColor = "", 1200); }
+
+/* barcode scanning with the camera */
 let scanner = null;
 async function scanInto(input) {
-  if (!window.Html5Qrcode) { alert("Scanner library did not load (needs internet). Type the barcode instead, or use a USB scanner."); return; }
-  if (scanner) { await scanner.stop().catch(() => {}); }
+  if (!window.Html5Qrcode) { alert("The camera scanner needs internet to load. Type the barcode instead, or use a USB scanner."); return; }
+  try { if (scanner) await scanner.stop(); } catch {}
   scanner = new Html5Qrcode("reader");
-  scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: 250 },
-    text => { input.value = text; scanner.stop().then(() => $("reader").innerHTML = ""); })
+  scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 260, height: 140 } },
+    text => { input.value = text; scanner.stop().then(() => $("reader").replaceChildren()); input.focus(); })
     .catch(err => alert("Camera not available: " + err));
 }
 $("scanOrder").onclick = () => scanInto($("obar"));
 $("scanPick").onclick = () => scanInto($("pbar"));
 
-$("addOrder").onclick = () => {
-  const name = $("oname").value.trim(), bar = $("obar").value.trim();
-  if (!name || !bar) { alert("Add an item name and barcode."); return; }
-  orders.push({ id: "TEST-" + String(orders.length + 1).padStart(3, "0"), name, barcode: bar, colour: $("ocol").value });
-  store.set("orders", orders); $("oname").value = $("obar").value = ""; renderOrders();
-};
-
+/* camera + check */
 async function startCam() {
   if ($("cam").srcObject) return;
   $("cam").srcObject = await navigator.mediaDevices.getUserMedia({ video: true });
+  $("camoff").style.display = "none"; $("camwrap").classList.add("live");
   await new Promise(r => setTimeout(r, 600));
 }
-
-$("check").onclick = async () => {
+$("startcam").onclick = () => startCam().catch(e => alert("Camera not available: " + e));
+$("pbar").addEventListener("keydown", e => { if (e.key === "Enter") runCheck(); });
+$("runcheck").onclick = runCheck;
+async function runCheck() {
   const o = orders[$("pick").value];
-  if (!o) { alert("Create a test order first."); return; }
+  if (!o) { flash($("pick")); return; }
   try { await startCam(); } catch (e) { alert("Camera not available: " + e); return; }
   const v = $("cam"), c = $("snap"), w = 320, h = Math.round(320 * v.videoHeight / v.videoWidth) || 240;
   c.width = w; c.height = h; const ctx = c.getContext("2d"); ctx.drawImage(v, 0, 0, w, h);
-  const px = ctx.getImageData(w * 0.35, h * 0.35, w * 0.3, h * 0.3).data;   // centre of the frame
-  let s = [0,0,0], n = 0; for (let i = 0; i < px.length; i += 4) { s[0] += px[i]; s[1] += px[i+1]; s[2] += px[i+2]; n++; }
-  const seen = nearestColour(s.map(x => x / n));
+  const px = ctx.getImageData(w * .35, h * .35, w * .3, h * .3).data;
+  let s = [0, 0, 0], n = 0; for (let i = 0; i < px.length; i += 4) { s[0] += px[i]; s[1] += px[i+1]; s[2] += px[i+2]; n++; }
+  const seen = nearestColour(s.map(x => x / n)), scanned = $("pbar").value.trim();
+  const barOk = scanned === o.barcode, colOk = seen === o.colour;
   const reasons = [];
-  if ($("pbar").value.trim() !== o.barcode) reasons.push(`Barcode ${$("pbar").value.trim() || "missing"} does not match ${o.barcode}`);
-  if (seen !== o.colour) reasons.push(`Colour looks ${seen}, order says ${o.colour}`);
-  const result = reasons.length ? "BLOCK" : "PASS";
-  const why = reasons.join("; ") || `Barcode and colour (${seen}) match`;
-  $("out").innerHTML = `<div class="result ${result === "PASS" ? "pass" : "block"}">${result === "PASS" ? "PASS: OK to ship" : "BLOCKED: do not ship"}<small></small></div>`;
-  $("out").querySelector("small").textContent = why;
-  log.push({ time: new Date().toLocaleString("en-IN"), order: o.id, result, why, photo: c.toDataURL("image/jpeg", 0.6) });
+  if (!barOk) reasons.push(`Barcode ${scanned || "missing"} does not match ${o.barcode}`);
+  if (!colOk) reasons.push(`Colour looks ${seen}, order says ${o.colour}`);
+  const result = reasons.length ? "BLOCK" : "PASS", photo = c.toDataURL("image/jpeg", .6);
+  const out = $("out"); out.className = "result"; void out.offsetWidth; out.className = "result " + (result === "PASS" ? "pass" : "block");
+  $("ric").textContent = result === "PASS" ? "✅" : "⛔";
+  $("rtitle").textContent = result === "PASS" ? "PASS: OK to ship" : "BLOCKED: do not ship";
+  $("rwhy").textContent = reasons.join(". ") || `Barcode and colour (${seen}) match ${o.id}.`;
+  $("rchecks").replaceChildren(el("span", "chk " + (barOk ? "ok" : "no"), "Barcode"), el("span", "chk " + (colOk ? "ok" : "no"), `Colour: ${seen}`));
+  $("rimg").src = photo;
+  log.push({ time: new Date().toLocaleString("en-IN"), order: o.id, item: o.name, result, why: reasons.join("; ") || "Barcode and colour match", photo });
   if (log.length > 60) log = log.slice(-60);
-  store.set("log", log); renderLog(); $("pbar").value = "";
-};
+  if (!store.set("log", log)) { log.forEach((e, i) => { if (i < log.length - 1) e.photo = ""; }); store.set("log", log); }
+  renderLog(); renderKpis(); $("pbar").value = ""; $("pbar").focus();
+}
 
+/* log */
+function renderLog() {
+  const f = $("lfilter").value, rows = log.slice().reverse().filter(e => !f || e.result === f), body = $("logbody");
+  body.replaceChildren();
+  rows.forEach(e => {
+    const tr = el("tr"), ph = el("td");
+    if (e.photo) { const img = new Image(); img.src = e.photo; img.className = "thumb"; img.alt = "Packing photo"; ph.appendChild(img); }
+    const st = el("td"); st.appendChild(el("span", "st " + (e.result === "PASS" ? "pass" : "block"), e.result === "PASS" ? "PASS" : "BLOCKED"));
+    tr.append(ph, el("td", null, e.time), el("td", null, e.order), el("td", null, e.item || ""), st, el("td", null, e.why)); body.appendChild(tr);
+  });
+  $("logempty").style.display = rows.length ? "none" : "";
+  $("logempty").textContent = log.length ? "No checks match this filter." : "No checks yet. Create an order and run your first check.";
+}
+$("lfilter").onchange = renderLog;
+$("clear").onclick = () => { if (log.length && confirm("Clear the whole packing log? This can’t be undone.")) { log = []; save(); } };
 $("export").onclick = () => {
-  const rows = [["time","order","result","why"], ...log.map(e => [e.time, e.order, e.result, e.why])];
+  const rows = [["time", "order", "item", "result", "why"], ...log.map(e => [e.time, e.order, e.item || "", e.result, e.why])];
   const csv = rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n");
-  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  a.download = "packing_log.csv"; a.click();
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "packing_log.csv"; a.click();
 };
 
-renderOrders(); renderLog();
+renderOrders(); renderLog(); renderKpis();
+const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .1}) : null;
+document.querySelectorAll(".reveal").forEach(x => io ? io.observe(x) : x.classList.add("in"));
 </script>
 </body>
 </html>
