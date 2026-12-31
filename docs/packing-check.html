@@ -85,7 +85,7 @@ img.thumb{width:52px;height:40px;object-fit:cover;border-radius:6px;display:bloc
 </style>
 <script>try { const t = localStorage.getItem("cx-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
-<body>
+<body id="top">
 <nav class="nav"><div class="nav-in">
   <div class="logo"><i></i>CX Radar</div>
   <div class="links"><a href="index.html">Dashboard</a><a href="returns-radar.html">Returns Radar</a><a href="#orders">Orders</a><a href="#check">Packing check</a><a href="#log">Packing log</a><a href="dispute-desk.html">Dispute desk</a></div>
@@ -285,5 +285,90 @@ renderOrders(); renderLog(); renderKpis();
 const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold: .1}) : null;
 document.querySelectorAll(".reveal").forEach(x => io ? io.observe(x) : x.classList.add("in"));
 </script>
+<!--explore-->
+<style>
+#cxprog{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--brand-1),var(--brand-2));transition:width .1s}
+.cx-next{max-width:1160px;margin:40px auto 30px;padding:0 20px}
+.cx-next h2{font-size:22px;margin:0 0 4px;color:var(--ink)}
+.cx-next .sub{color:var(--ink-3);font-size:14px;margin:0 0 16px}
+.cx-hero{display:flex;align-items:center;gap:18px;justify-content:space-between;flex-wrap:wrap;text-decoration:none;color:#fff;
+  background:linear-gradient(120deg,var(--brand-1),var(--brand-2));border-radius:18px;padding:22px 26px;box-shadow:var(--shadow);margin-bottom:14px;transition:transform .15s}
+.cx-hero:hover{transform:translateY(-2px)}
+.cx-hero small{opacity:.85;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.cx-hero b{display:block;font-size:22px;margin:2px 0}
+.cx-hero span.d{opacity:.92;font-size:14px}
+.cx-hero .go{background:#fff;color:var(--ink);border-radius:999px;padding:10px 18px;font-weight:600;font-size:14px;white-space:nowrap}
+.cx-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cx-card{display:block;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;transition:transform .15s,border-color .15s}
+.cx-card:hover{transform:translateY(-2px);border-color:var(--brand-2)}
+.cx-card b{display:block;font-size:15px;margin-bottom:4px}
+.cx-card span{color:var(--ink-3);font-size:13px;line-height:1.45}
+.cx-card.here{opacity:.55;pointer-events:none}
+.cx-card.here b:after{content:"  · you are here";font-weight:400;font-size:12px;color:var(--ink-3)}
+.cx-top{display:inline-block;margin-top:16px;color:var(--ink-2);font-size:13px;text-decoration:none;border-bottom:1px dashed var(--line)}
+#cxfab{position:fixed;right:22px;bottom:22px;z-index:70;border:0;border-radius:999px;padding:12px 18px;font:600 14px inherit;font-family:inherit;color:#fff;cursor:pointer;
+  background:linear-gradient(120deg,var(--brand-1),var(--brand-2));box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;transform:translateY(14px);pointer-events:none;transition:.2s}
+#cxfab.on{opacity:1;transform:none;pointer-events:auto}
+#cxpanel{position:fixed;right:22px;bottom:78px;z-index:70;width:280px;max-height:70vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);
+  border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.2);padding:12px;display:none}
+#cxpanel.open{display:block}
+#cxpanel h4{margin:8px 8px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+#cxpanel a{display:block;padding:8px 10px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:14px}
+#cxpanel a:hover{background:var(--surface-2)}
+#cxpanel a.act{background:var(--surface-2);font-weight:600}
+#cxpanel a.pg:after{content:" →";color:var(--ink-3)}
+@media print{#cxfab,#cxpanel,#cxprog,.cx-next{display:none}}
+</style>
+<div id="cxprog"></div>
+<section class="cx-next" id="cx-next" aria-label="Explore the other tools"></section>
+<button id="cxfab" aria-expanded="false" aria-controls="cxpanel">☰ Jump to</button>
+<nav id="cxpanel" aria-label="Jump to a section or tool"></nav>
+<script>
+(function(){
+  const HERE = "packing";
+  const ORDER = ["dashboard","returns","packing","dispute"];
+  const INFO = {
+    dashboard:{t:"Complaints dashboard", d:"What thousands of real Myntra reviews complain about, checked every night.", k:/dashboard/i},
+    returns:{t:"Returns Radar", d:"Finds which brand, warehouse or courier is behind a rise in returns.", k:/returns radar/i},
+    packing:{t:"Packing check", d:"Barcode plus photo check that stops a wrong item before it ships.", k:/packing check/i},
+    dispute:{t:"Dispute desk", d:"Decides disputed returns from evidence, with a person approving.", k:/dispute desk/i}
+  };
+  const links = [...document.querySelectorAll(".nav .links a")];
+  const sections = links.filter(a => a.getAttribute("href").startsWith("#"));
+  const href = {}; href[HERE] = "#top";
+  links.forEach(a => { const h = a.getAttribute("href"); if (h.startsWith("#")) return;
+    for (const p of ORDER) if (p !== HERE && INFO[p].k.test(a.textContent)) href[p] = h; });
+  const next = ORDER.slice(ORDER.indexOf(HERE) + 1).concat(ORDER).find(p => p !== HERE && href[p]);
+  const box = document.getElementById("cx-next");
+  let h = `<h2>You’ve reached the end of ${INFO[HERE].t}</h2><p class="sub">CX Radar has four connected tools. Carry on with the next one, or pick any of them.</p>`;
+  if (next) h += `<a class="cx-hero" href="${href[next]}"><div><small>Next tool</small><b>${INFO[next].t}</b><span class="d">${INFO[next].d}</span></div><span class="go">Open ${INFO[next].t} →</span></a>`;
+  h += `<div class="cx-grid">` + ORDER.filter(p => href[p]).map(p =>
+    `<a class="cx-card ${p===HERE?"here":""}" href="${p===HERE?"#top":href[p]}"><b>${INFO[p].t}</b><span>${INFO[p].d}</span></a>`).join("") + `</div>`;
+  h += `<a class="cx-top" href="#" id="cxtop">↑ Back to the top</a>`;
+  box.innerHTML = h;
+  const panel = document.getElementById("cxpanel"), fab = document.getElementById("cxfab");
+  panel.innerHTML = `<h4>On this page</h4>` + sections.map(a => `<a href="${a.getAttribute("href")}" data-s="${a.getAttribute("href")}">${a.textContent}</a>`).join("")
+    + `<h4>Other tools</h4>` + ORDER.filter(p => p !== HERE && href[p]).map(p => `<a class="pg" href="${href[p]}">${INFO[p].t}</a>`).join("")
+    + `<h4>&nbsp;</h4><a href="#" id="cxtop2">↑ Back to the top</a>`;
+  const toTop = e => { e.preventDefault(); window.scrollTo({top:0, behavior:"smooth"}); close(); };
+  document.getElementById("cxtop").onclick = toTop; document.getElementById("cxtop2").onclick = toTop;
+  function close(){ panel.classList.remove("open"); fab.setAttribute("aria-expanded","false"); fab.textContent = "☰ Jump to"; }
+  fab.onclick = () => { const o = panel.classList.toggle("open"); fab.setAttribute("aria-expanded", o); fab.textContent = o ? "✕ Close" : "☰ Jump to"; };
+  panel.addEventListener("click", e => { if (e.target.tagName === "A" && e.target.id !== "cxtop2") close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  document.addEventListener("click", e => { if (!panel.contains(e.target) && e.target !== fab) close(); });
+  const prog = document.getElementById("cxprog");
+  const targets = sections.map(a => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  function onScroll(){
+    const y = window.scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    prog.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + "%";
+    fab.classList.toggle("on", y > 500);
+    let cur = null; targets.forEach(t => { if (t.getBoundingClientRect().top < 140) cur = "#" + t.id; });
+    panel.querySelectorAll("a[data-s]").forEach(a => a.classList.toggle("act", a.dataset.s === cur));
+  }
+  addEventListener("scroll", onScroll, {passive:true}); onScroll();
+})();
+</script>
+<!--/explore-->
 </body>
 </html>
