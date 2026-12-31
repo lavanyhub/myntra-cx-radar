@@ -8,6 +8,26 @@ Built as a portfolio project for the Myntra Business Analyst Intern (Customer Ex
 
 Updated every night at 9 PM India time by GitHub Actions (`.github/workflows/daily.yml` → `cloud_run.py`). The public version keeps only text-free data (`data_public/events.csv`: date, rating, problem, sub-reasons), never the review texts.
 
+## Use it with your own data
+
+Everything runs on one computer; nothing is uploaded. Two ways in:
+
+**1. Complaint text** (support tickets, chats, survey comments), any column names:
+```
+python import_data.py --file tickets.csv --date-col created_at --text-col description --rating-col csat --name tickets
+```
+Builds `workspaces/tickets/dashboard.html` with tags, weekly spikes and the live view. The keyword rules were written for app reviews, so tag ~50 rows by hand first and adjust `tagger.py` for ticket wording.
+
+**2. Orders and returns: Returns Radar** ([demo](https://lavanyhub.github.io/myntra-cx-radar/returns-radar.html)). One row per order; `order_date` and `returned` are required, and `return_date`, `return_reason`, `brand`, `warehouse`, `courier`, `city`, `category`, `payment` add breakdowns. Rename columns with `--map`:
+```
+python returns_radar.py --file orders.csv --map created_at:order_date,brand_name:brand,is_returned:returned
+```
+- **Fair comparison:** only returns within 2 days of the order are counted, for orders at least 2 days old, so recent orders aren't flattered by returns that haven't arrived yet.
+- **Alerts per segment:** last 3 order days vs the 28 before, z ≥ 3, 15+ returns and 1.3× the usual rate, with the return reason that rose most and the number of extra returns.
+- **No double counting:** a weaker alert is re-tested without the orders of stronger alerts; if the rise disappears it is marked "explained".
+
+**Demo check.** `demo/generate_demo_orders.py` makes 94,127 **fake** orders (invented brands, not Myntra data) with two planted problems. The radar found both on its own: brand *Northwind Denim* (17.9% vs 10.7%, mostly size and fit) and warehouse *WH-Nagpur* (11.7% vs 8.1%, mostly wrong items). A third alert, courier *Ekart*, was correctly marked as explained by those two (z fell from 3.1 to 0.4).
+
 ## Rules or a trained model?
 
 Tested on 300 more reviews that the rules were never tuned on (`train_model.py`, 5-fold cross-validation, labels by Claude):

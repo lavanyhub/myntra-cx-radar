@@ -83,7 +83,8 @@ def main():
 
     dashboard.build(rows, flags, {}, public=True, out=os.path.join(DOCS, "index.html"))
     chk = open(os.path.join(HERE, "wrong_item", "checker.html"), encoding="utf-8").read()
-    open(os.path.join(DOCS, "packing-check.html"), "w", encoding="utf-8").write(chk.replace("../outputs/dashboard.html", "index.html"))
+    open(os.path.join(DOCS, "packing-check.html"), "w", encoding="utf-8").write(
+        chk.replace("../outputs/dashboard.html", "index.html").replace("../docs/returns-radar.html", "returns-radar.html"))
     open(os.path.join(DOCS, ".nojekyll"), "w").close()
     print(f"[5] public site built in docs/  ({time.time()-t0:.1f}s)")
 

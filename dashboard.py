@@ -38,6 +38,8 @@ def build(rows, flags, summaries, public=False, out=None):
     html = page.replace("__DATA__", blob)
     if public:
         html = html.replace("../wrong_item/checker.html", "packing-check.html")
+    else:
+        html = html.replace('href="returns-radar.html"', 'href="../docs/returns-radar.html"')
     out = out or os.path.join(HERE, "outputs", "dashboard.html")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     with open(out, "w", encoding="utf-8") as f:
