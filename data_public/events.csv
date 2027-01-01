@@ -7168,6 +7168,7 @@ f5c745aed595,2026-12-29,1,delivery,
 f5e7decac5a9,2026-12-29,3,app_issue,"Slow, loading or crashing"
 f86366ed72cf,2026-12-29,1,delivery,
 f9c4d5fdc4ef,2026-12-29,1,refund,After cancellation
+05350a9d7c62,2026-12-30,1,other,
 0adc92b14891,2026-12-30,1,quality,
 0bc589ce6220,2026-12-30,1,support,
 0d14f9402e22,2026-12-30,1,wrong_item,Different product
@@ -7186,6 +7187,7 @@ f9c4d5fdc4ef,2026-12-29,1,refund,After cancellation
 423b43982712,2026-12-30,1,dispute,Tag missing
 470067e86f97,2026-12-30,1,delivery,
 4deec74014ef,2026-12-30,1,wrong_item,Different product
+53c5c1b633ee,2026-12-30,1,wrong_item,Different product
 5775e00bb69d,2026-12-30,1,other,
 57e96102cf20,2026-12-30,1,wrong_item,Different product;Wrong size
 58256b2876e3,2026-12-30,1,return_pickup,Exchange not completed
@@ -7197,6 +7199,7 @@ f9c4d5fdc4ef,2026-12-29,1,refund,After cancellation
 6b22aae51009,2026-12-30,1,delivery,
 6c858ff392f3,2026-12-30,1,return_pickup,Exchange not completed
 6c8befc89947,2026-12-30,1,delivery,Cancelled by Myntra
+7416231dc24d,2026-12-30,1,quality,Not as shown
 7e4a4850db3f,2026-12-30,1,support,
 8239f3b8ad45,2026-12-30,1,refund,"Marked refunded, not received;Myntra cash or credit"
 83fa98edfc86,2026-12-30,1,refund,
@@ -7222,3 +7225,45 @@ eb188a06c24a,2026-12-30,1,other,
 f31e126649e9,2026-12-30,1,app_issue,Login or account blocked
 f510686d3f5e,2026-12-30,1,dispute,Quality check failed
 fd2393f9d02c,2026-12-30,1,delivery,
+0152f455d680,2026-12-31,1,delivery,Agent behaviour or no call
+0fd224ece822,2026-12-31,1,wrong_item,Different product
+10d5ccc2d9b3,2026-12-31,1,delivery,Agent behaviour or no call
+15cb5ac651fc,2026-12-31,1,other,
+17cdc32cd82f,2026-12-31,1,dispute,
+1fa41489e6ed,2026-12-31,1,support,
+2553733f2af1,2026-12-31,2,delivery,Agent behaviour or no call
+2576b1cd0271,2026-12-31,1,wrong_item,Different product
+2c6331336e83,2026-12-31,3,pricing_fees,
+2d16f12c40fb,2026-12-31,1,refund,
+2dc11bdb751d,2026-12-31,1,refund,
+333997c38414,2026-12-31,1,return_pickup,Pickup never came;Status failed or not updated
+46a9b692d980,2026-12-31,1,delivery,
+4dc7d82c654d,2026-12-31,1,delivery,Late or date pushed back
+506586bbe6ba,2026-12-31,1,return_pickup,Pickup never came;Status failed or not updated
+5861b5e93c3b,2026-12-31,1,other,
+62885ae6bea2,2026-12-31,1,support,
+653b7bb33810,2026-12-31,1,delivery,Agent behaviour or no call
+6ee26705d242,2026-12-31,1,return_pickup,Exchange not completed
+6f7ef54ae360,2026-12-31,1,support,
+72bbe9bc44a4,2026-12-31,1,other,
+7fa9e058e73e,2026-12-31,1,delivery,Cancelled by Myntra
+830852fb133a,2026-12-31,1,return_pickup,
+85b893e99448,2026-12-31,1,return_pickup,Exchange not completed;Pickup never came
+90497f0f0611,2026-12-31,1,other,
+a3013ff41afc,2026-12-31,1,delivery,Late or date pushed back
+a31027a6bcba,2026-12-31,3,return_pickup,
+a6938046a190,2026-12-31,1,support,
+a8ae4cb42dd3,2026-12-31,1,refund,
+bfa5bf455827,2026-12-31,1,delivery,Cancelled by Myntra
+c66e6fe2fda7,2026-12-31,1,other,
+c8aee44c0be4,2026-12-31,2,quality,Poor material
+cd5493554942,2026-12-31,1,wrong_item,Different product
+d03d332a7490,2026-12-31,1,wrong_item,Different product
+e516d9854c37,2026-12-31,1,delivery,Cancelled by Myntra;Late or date pushed back
+e632ca3862d4,2026-12-31,2,app_issue,"Slow, loading or crashing"
+e8f9dd7e7bc9,2026-12-31,1,delivery,
+ec412c26613f,2026-12-31,1,delivery,Cancelled by Myntra
+ee02682285ae,2026-12-31,1,other,
+f3a99f16a35d,2026-12-31,1,delivery,"Agent behaviour or no call;Marked delivered, not received"
+f6ebed0ee442,2026-12-31,1,delivery,
+fedba707a1b3,2026-12-31,1,delivery,Cancelled by Myntra;Late or date pushed back
